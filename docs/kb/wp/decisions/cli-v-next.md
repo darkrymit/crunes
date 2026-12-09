@@ -38,6 +38,7 @@ Crunes is pre-1.0 with a handful of users, so breaking changes were allowed.
 | REPL base | pi-tui, chosen after trying a demo against `node:repl`. It is a runtime dependency because its Windows native helper fails when bundled. | `node:repl`'s built-in Ctrl+R and history file, which are now ours to build. |
 | REPL modes | One `crunes repl`: terminal interface on a terminal, headless protocol with `--format jsonl`, in separate code paths. | A separate `crunes serve` command. |
 | Multiline keys | Enter sends; Shift+Enter or Alt+Enter inserts a newline. | A rune-side "input incomplete" hook. The owner found `;` continuation confusing. |
+| Plugin consent | Unchanged. Agents install plugins on the owner's behalf, and a harness can deny commands. In the owner's words: "don't overbuild layers nobody asks for, creating more bugs rather than actual security." | Refusing to grant without a terminal; installing dependencies after consent; a plugin lockfile. |
 | Activity record | Not built. | A ledger of every run, grant and denial. The owner rejected it. |
 
 ## Left out on purpose
