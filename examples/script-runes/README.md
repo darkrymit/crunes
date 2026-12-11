@@ -20,9 +20,9 @@ crunes run recent --help               # answered by crunes from the schema
 crunes run recent --stat               # refused: not on the rune's surface
 crunes run wait; echo $?               # stopped after 2s, status 124
 crunes run env a b
-crunes run -b 'todos[-s total]' + env  # a batch: each rune's output labelled
+crunes run -s total todos && crunes run env
 ```
 
 ## What to expect
 
-Run on its own, a script rune behaves as the script does when run by hand: its output is not labelled and its exit code is crunes's exit code. In a batch or with `--format jsonl`, its output is captured — `todos`'s sections stream as sections, and `env`'s plain output becomes one `output` section. A section filter is written in brackets after the key, `todos[-s total]`; after the key, `-s` would be an argument to the rune.
+Run on its own, a script rune behaves as the script does when run by hand: its output is not labelled and its exit code is crunes's exit code. With `--format jsonl`, its output is captured — `todos`'s sections stream as sections, and `env`'s plain output becomes one `output` section. A section filter is passed before the key, `crunes run -s total todos`; after the key, `-s` would be an argument to the rune.
