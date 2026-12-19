@@ -4,11 +4,6 @@
     "hello": {
       "name": "Hello World",
       "description": "Returns a greeting section.",
-      "batch": {
-        "allow": [
-          "*"
-        ]
-      },
       "run": {
         "command": ".crunes/runes/hello/src/index.rune.js",
         "permissions": {

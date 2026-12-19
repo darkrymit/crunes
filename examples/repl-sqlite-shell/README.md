@@ -27,8 +27,8 @@ crunes run sqlite-shell "INSERT INTO books (title, author, year, genre) VALUES (
 # Interactive shell
 crunes repl sqlite-shell
 
-# Machine-readable REPL (AI agent / pipe-friendly)
-printf "SELECT * FROM books\nexit\n" | crunes repl --format jsonl sqlite-shell
+# Machine-readable REPL (AI agent / pipe-friendly): one JSON event per line, in and out
+printf '%s\n' '{"id":"1","type":"line","text":"SELECT * FROM books"}' '{"id":"2","type":"eof"}' | crunes repl --format jsonl sqlite-shell
 ```
 
 ## What to expect

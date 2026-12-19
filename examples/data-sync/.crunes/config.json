@@ -20,11 +20,6 @@
     "report": {
       "name": "Data Sync — Report",
       "description": "Queries and displays the most recent stored posts.",
-      "batch": {
-        "allow": [
-          "*"
-        ]
-      },
       "run": {
         "command": ".crunes/runes/report/src/index.rune.js",
         "permissions": {

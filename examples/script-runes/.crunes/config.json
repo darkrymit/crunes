@@ -12,11 +12,6 @@
           "TODO",
           "FIXME"
         ]
-      },
-      "batch": {
-        "allow": [
-          "*"
-        ]
       }
     },
     "recent": {
@@ -66,12 +61,7 @@
     },
     "env": {
       "description": "What a script rune receives",
-      "run": "tools/env.js",
-      "batch": {
-        "allow": [
-          "*"
-        ]
-      }
+      "run": "tools/env.js"
     }
   }
 }

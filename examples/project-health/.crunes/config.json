@@ -4,11 +4,6 @@
     "check": {
       "name": "Project Health — Check",
       "description": "Reports package.json metadata and GitHub Actions workflow inventory.",
-      "batch": {
-        "allow": [
-          "*"
-        ]
-      },
       "run": {
         "command": ".crunes/runes/check/src/index.rune.js",
         "permissions": {

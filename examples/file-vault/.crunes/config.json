@@ -17,11 +17,6 @@
     "list": {
       "name": "File Vault — List",
       "description": "Lists files currently stored in the vault.",
-      "batch": {
-        "allow": [
-          "*"
-        ]
-      },
       "run": {
         "command": ".crunes/runes/list/src/index.rune.js",
         "permissions": {

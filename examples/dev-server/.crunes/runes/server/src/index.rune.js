@@ -113,7 +113,7 @@ export async function inputRepl(input) {
 
   if (cmd === 'select') {
     activeId = input.args.name
-    return { type: 'prompt', text: prompt() }
+    return { type: 'prompt', value: prompt() }
   }
   if (cmd === 'list')    { section.emit(await cmdList());                              return undefined }
   if (cmd === 'start')   { section.emit(await cmdStart(activeId, input.args.port));   return undefined }

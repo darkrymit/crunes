@@ -21,11 +21,6 @@
     "status": {
       "name": "Migration Runner — Status",
       "description": "Shows which migrations have been applied and which are pending.",
-      "batch": {
-        "allow": [
-          "*"
-        ]
-      },
       "run": {
         "command": ".crunes/runes/status/src/index.rune.js",
         "permissions": {
