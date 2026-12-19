@@ -60,8 +60,35 @@ Commands that cannot be decomposed into positions are refused outright, and no g
 Grants come from several places and combine by a fixed rule:
 
 * **A plugin declares** what its runes need, and the user consents at install.
-* **A project may replace** that list entirely for any rune it names. Replacement rather than addition is what lets a project *restrict* a plugin, which an additive model structurally cannot express.
-* **Deny always unions.** A deny from any layer survives every layer above it, preserving a most-restrictive invariant.
+* **Each config layer may replace or extend** what lies beneath it, separately for `allow` and for `deny`. Layers apply in order: plugin, global, project, local.
+* **A list a layer does not mention is inherited.** Setting only `allow` leaves every inherited `deny` in force.
 * **Some grants are automatic.** A plugin rune always gets read access to its own installation directory, and never gets project access without asking.
 
-The consequence worth knowing: declaring `allow` for a plugin rune drops the plugin's own grants, so the working set has to be restated. Omitting them does not add to the plugin's list, it replaces it with a shorter one, and the commands that worked yesterday stop.
+### Replacing and extending
+
+| Written | Effect on the inherited list |
+|---|---|
+| `"allow": [...]` | replaced |
+| `"allow+": [...]` | these entries are added |
+| `"allow-": [...]` | these entries are removed, before anything is added |
+
+```json
+"runes": {
+  "crunes-plugins@session:session": {
+    "run": {
+      "permissions": {
+        "allow+": ["fs.read:~/sandboxes/**"],
+        "allow-": ["/gemini/"]
+      }
+    }
+  }
+}
+```
+
+An entry to remove is compared exactly as written, or as a regular expression when it stands between slashes: `/gemini/`, or `/gemini/i` to ignore case. A regular expression matches anywhere in the entry unless anchored. `deny` and every entry in a rune's `vars` take the same two suffixes. A plain key and its suffixed form in one file are refused, because they contradict each other.
+
+**A plain `allow` on a plugin rune drops the plugin's own grants**, including any a later version of the plugin adds. That is the way to restrict a plugin to an exact list. To grant one thing more, write `allow+`, which is what `crunes config allow` does; `crunes doctor` reports a plain list that hides grants.
+
+**A plain `deny` drops inherited denies too.** Write `deny+` to add one.
+
+**`allow-` is not a deny.** It takes an entry off the list, and a broader grant still on the list may allow the same thing. `deny` refuses whatever else is granted.

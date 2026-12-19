@@ -100,9 +100,11 @@ The grant defaults reproduce today's behaviour, in which `args` is built under t
 
 ## 7. Merging across layers
 
-Entries merge per block and key by key, so a local entry that sets only `vars` or `run.permissions` keeps the `run.command` of the layer that defined the rune. `permissions` inside a block is replaced whole by a higher layer, as the lifecycle-scoped block is today. `vars` still merges key by key.
+Entries merge per block and key by key, so a local entry that sets only `vars` or `run.permissions` keeps the `run.command` of the layer that defined the rune. `allow`, `deny` and each entry in `vars` are separate keys: a higher layer replaces the ones it names and inherits the rest.
 
-The same replacement governs a plugin rune: a project that declares `permissions` in a block of a `marketplace@plugin:rune` entry replaces the plugin's grants for that block, and only that block.
+A higher layer may extend a value instead of replacing it: `key+` adds entries and `key-` removes them, as the [Permission concept](/concepts/permission.md) sets out. Both take a list, or for `key+` an object whose fields are merged in.
+
+The same rule governs a plugin rune, with the plugin's manifest as the lowest layer: a project that declares `allow` in a block of a `marketplace@plugin:rune` entry replaces the plugin's grants for that block, and only that block; `allow+` adds to them.
 
 **Validation runs twice for the same reason.** Each layer is checked as it is read, for what a single layer can get wrong on its own: a block's shape, an unknown field, `path` beside `run` in the same entry. The merged entry is then checked whole, for what only the combination can show — a `run` block whose command no layer declares, or grants one layer adds to a native command another declares.
 
