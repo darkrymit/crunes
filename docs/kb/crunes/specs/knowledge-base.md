@@ -287,27 +287,19 @@ kb_version: "0.2"
 
 ## 12. Registering a bundle
 
-**EXT.** A bundle nobody registered is invisible rather than broken: the files are there, and `crunes run kb` does not know it exists. Registration is two edits in the project's `.crunes/config.json`, both on the `kb` plugin rune's fully-qualified entry:
+**EXT.** A bundle nobody registered is invisible rather than broken: the files are there, and `crunes run kb` does not know it exists. Registration is one edit in the project's `.crunes/config.json`, on the `kb` plugin rune's fully-qualified entry:
 
 ```json
 {
   "runes": {
     "crunes-plugins@kb:kb": {
-      "vars": { "roots": ["docs/kb/crunes"] },
-      "permissions": {
-        "run": {
-          "allow": [
-            "fs.glob:docs/kb/crunes/**/*.md",
-            "fs.read:docs/kb/crunes/**"
-          ]
-        }
-      }
+      "vars": { "roots": ["docs/kb/crunes"] }
     }
   }
 }
 ```
 
-**Every root needs its own `fs.glob` and `fs.read` pair, and declaring `allow` replaces the plugin's grants entirely rather than adding to them.** A root listed in `roots` without the matching grants fails at the glob with a permission error naming the pattern; grants without the root are never reached. The two edits are one edit in practice — do one and the bundle is worse off than before, because it now fails loudly instead of being quietly absent.
+**The plugin's own grants follow `roots`**, one `fs.glob` and `fs.read` pair for each, so a root needs no permissions beside it. An entry that declares its own `allow` replaces those grants and has to list a pair for every root itself. Before crunes 0.15 every entry had to.
 
 Roots are configured rather than discovered because a grant is matched against the pattern string the rune passes to `fs.glob`, not against the paths it resolves to: a pattern built at runtime from a directory the rune just found could never have been granted in advance.
 

@@ -33,6 +33,31 @@ Grants nest under the block they apply to:
 
 A flat `{ "allow": [...] }` or legacy `permissions.run` is rejected at config load. `run` and `repl` are separate blocks and neither inherits from the other. Script runes (`.sh`, `.py`, `.js`, programs on PATH) run natively outside the sandbox and do not accept permissions blocks.
 
+## Values from the environment and from vars
+
+A rule may hold placeholders, filled in when the rune is about to run:
+
+| Written | Filled with |
+|---|---|
+| `${env:NAME}` | the environment variable |
+| `${env:NAME:-default}` | the variable, or the default when it is missing or empty |
+| `${vars:name}` | the rune's var; a list gives one rule per entry |
+
+```json
+"vars": { "roots": ["docs/kb", "engine/docs/kb"] },
+"run": { "permissions": { "allow": ["fs.read:${vars:roots}/**", "fs.read:${env:CLAUDE_CONFIG_DIR}/projects/**"] } }
+```
+
+**A missing value never becomes an empty one**, because `fs.read:${env:X}/**` would then read as `fs.read:/**`. An `allow` rule that needs a missing variable grants nothing, and `crunes doctor` names it. A `deny` rule that needs one stops the rune, since dropping it would permit what it was written to refuse.
+
+**An environment value is text, not a pattern.** One holding `*`, brackets or another pattern character is refused in a rule, directly or through a var, so the environment cannot widen a grant. A var's own value may hold a pattern: whoever writes the config could write the rule.
+
+**Only the process environment is read**, never a `.env` file. A rune reaches those through `env.read`.
+
+`key-` entries are compared before anything is filled in, so a plugin's rule is removed by writing it as the plugin does. `$${` writes a literal `${`. The same placeholders work in a rune's `vars`, except that a var cannot use another var, and in `run.argv`; see [Rune configuration](/specs/rune-config.md).
+
+A plugin's manifest may not read the environment in its default `vars`. A rune reads vars without a grant, so the value would reach the plugin without the `env.read` the user is asked to approve.
+
 ## Unrestricted access
 
 When a sandboxed isolate rune needs broad host capabilities without micro-grants, `"allow": ["*"]` (or `"*:*"`) authorises all capabilities (`fs.*`, `shell.*`, `http.*`, `ws.*`, `env.read`, `sqlite.*`, `cache.*`, `notify.send`). Explicit rules in `deny` still take precedence and are strictly checked first, allowing patterns like `"allow": ["*"], "deny": ["fs.write:.env*"]`. Plugin consent screens highlight `*` as unrestricted access at install time.

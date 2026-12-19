@@ -106,6 +106,8 @@ A higher layer may extend a value instead of replacing it: `key+` adds entries a
 
 The same rule governs a plugin rune, with the plugin's manifest as the lowest layer: a project that declares `allow` in a block of a `marketplace@plugin:rune` entry replaces the plugin's grants for that block, and only that block; `allow+` adds to them.
 
+**Placeholders are filled after the merge.** `${env:NAME}`, `${env:NAME:-default}` and `${vars:name}` work in `allow`, `deny` and `run.argv`, and the `env` forms in `vars`; names, descriptions and `command` are taken as written. A list var gives one rule, or one argument, per entry. An unknown placeholder is refused when the file is read; a missing variable is an error only when the rune runs, so it does not affect the project's other runes. The [Permission concept](/concepts/permission.md) sets out what a missing or unusual value does to a rule.
+
 **Validation runs twice for the same reason.** Each layer is checked as it is read, for what a single layer can get wrong on its own: a block's shape, an unknown field, `path` beside `run` in the same entry. The merged entry is then checked whole, for what only the combination can show — a `run` block whose command no layer declares, or grants one layer adds to a native command another declares.
 
 ## 8. Examples
