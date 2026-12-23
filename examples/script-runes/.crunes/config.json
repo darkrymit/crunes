@@ -96,6 +96,65 @@
         ]
       }
     },
+    "tasks": {
+      "description": "A family whose commands start different programs",
+      "args": {
+        "commands": [
+          {
+            "name": "tools",
+            "description": "Which tools are here, one program after the other",
+            "run": [
+              {
+                "command": "node",
+                "argv": [
+                  "--version"
+                ]
+              },
+              {
+                "command": "git",
+                "argv": [
+                  "--version"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "files",
+            "description": "The files in tools/ that git knows",
+            "run": {
+              "command": "git",
+              "argv": [
+                "ls-files"
+              ],
+              "cwd": "tools"
+            }
+          },
+          {
+            "name": "both",
+            "description": "Other runes, one after the other",
+            "run": [
+              {
+                "command": "crunes",
+                "argv": [
+                  "run",
+                  "recent",
+                  "--limit",
+                  "1"
+                ]
+              },
+              {
+                "command": "crunes",
+                "argv": [
+                  "run",
+                  "tasks",
+                  "tools"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
     "wait": {
       "description": "A script that outlives its timeout",
       "run": {

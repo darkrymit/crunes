@@ -29,6 +29,6 @@ The alternative crunes takes is that **the project answers for itself, when aske
 
 **It is not a replacement for skills, and does not compete with them.** A skill tells an agent *how to go about something*; a rune gives it *the current state of something*. The two compose, and this project ships both — see [the skills contract](/decisions/skills-state-no-api.md), which exists precisely so the two never drift into describing the same thing.
 
-**It is not a general task runner.** A rune that only wraps a shell command it could have called directly has earned nothing. What justifies a rune is that it reads project state and shapes it — the gathering, the structuring, the parameterization — not that it saves typing.
+**It is not a general task runner.** A rune that only wraps a shell command it could have called directly has earned nothing. What justifies a rune is that it reads project state and shapes it — the gathering, the structuring, the parameterization — not that it saves typing. A rune can name a family of commands and start a few programs in a row, because that gives a project's tasks one place with names, help and checked options. It stops there: no dependencies between tasks, nothing in parallel, no caching of results.
 
 **It does not try to be ambient.** An earlier integration injected rune output into prompts automatically through an editor hook. That is gone and has no replacement: it worked in exactly one tool, which contradicted the first principle above. An agent calls a rune the same way a person does, or not at all.

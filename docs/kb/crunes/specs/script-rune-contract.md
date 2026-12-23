@@ -44,7 +44,31 @@ Without `to`, an option is passed as its own flag and a positional as its value.
 
 Where a mapped schema declares commands, a call has to name one: without it, or with one that does not exist, crunes shows the commands and starts nothing. Positionals declared beside the commands lift this, because the call then has a meaning of its own.
 
-### 2.2 Order
+### 2.2 Commands with a run of their own
+
+A command in an inline schema may have a `run`, so that one rune covers a family of tasks that different programs do:
+
+```json
+"dev": { "args": { "commands": [
+  { "name": "test", "options": [{ "flags": "--watch" }],
+    "run": { "command": "npm", "argv": ["test", "--"], "cwd": "backend", "env": { "NODE_ENV": "test" } } },
+  { "name": "restart", "run": [
+    { "command": "docker", "argv": ["compose", "down"] },
+    { "command": "docker", "argv": ["compose", "up", "-d"] }] }
+] } }
+```
+
+Such a call is always mapped: the program gets the `argv` of that `run` and what the schema declares, and is not told the command's name. The `run` takes `command`, `argv`, `cwd`, `env`, `output` and `timeout`. It excludes `to` and commands below it. A schema in a `.json` file cannot have one, because its paths would belong to no layer, and neither can a plugin.
+
+### 2.3 Several programs in a row
+
+A `run` that is a list starts its programs in order, each with its own `argv`, `cwd`, `env` and `timeout`. The first that does not end with status 0 stops the rest, its status is the rune's, and crunes says where it stopped. In the JSON formats each program's output is a section of its own.
+
+A list takes no options or arguments, and nothing above it may declare any: which program would they be for? A sandboxed module is not started from a list or a command. Its rune is, as `{ "command": "crunes", "argv": ["run", "<key>"] }`.
+
+There are no conditions, no parallel programs, no passing of output from one to the next, and no step that runs after a failure. What needs those is a script.
+
+### 2.4 Order
 
 The process is invoked as the `command`, then the entry's `argv`, then the caller's arguments — or, mapped, the arguments built from the schema. `crunes run deploy staging --dry-run` against `{ "command": "scripts/deploy.sh", "argv": ["--region", "eu"] }` runs the script with `--region eu staging --dry-run`.
 
@@ -52,8 +76,8 @@ The process is invoked as the `command`, then the entry's `argv`, then the calle
 
 ## 3. What the script receives
 
-* **Working directory** — the project root.
-* **Environment** — the caller's environment, plus:
+* **Working directory** — the project root, or `run.cwd`.
+* **Environment** — the caller's environment, with `run.env` added, plus:
 
 | Variable | Value |
 |---|---|

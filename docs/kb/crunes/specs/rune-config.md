@@ -35,13 +35,17 @@ This replaces two fallbacks that exist today: an entry without `path` resolving 
 
 | Block | Fields |
 |---|---|
-| `run` | `command` (required), `argv`, `permissions`; for a script handler also `output` (`text` or `sections`) and `pass` (`raw` or `mapped`); `timeout` in seconds for either |
+| `run` | `command` (required), `argv`, `permissions`; for a script handler also `cwd`, `env`, `output` (`text` or `sections`) and `pass` (`raw` or `mapped`); `timeout` in seconds for either |
 | `args`, `argsRepl`, `commandsRepl` | `command`, `permissions` |
 | `repl` | `command`, `permissions`, and `timeout` in seconds for each input |
 
 A key that is not one of these is refused when the file is read, at any level, with the closest known name suggested. A misspelled key that was ignored would look like a setting that has no effect.
 
 A block may be written as a string, which is shorthand for `{ "command": <string> }`.
+
+`run` may also be a list of such blocks, for scripts and programs only. They start one after the other; see the [script rune contract](/specs/script-rune-contract.md). A higher layer replaces a list whole.
+
+A rune needs no `run` when every command of its inline `args` schema has one of its own.
 
 An `args` block in front of a script may instead be the argument schema itself, written inline, or name a `.json` schema file as its `command`. An inline schema is replaced whole by a higher layer rather than merged key by key. See [Script rune contract](/specs/script-rune-contract.md).
 
@@ -77,9 +81,11 @@ How the interpreter for a script is found is part of the [script rune contract](
 
 **Only a path is resolved against its layer.** Today every `path` is made absolute against the directory of the layer that declared it, before layers merge, so that a partial override in a higher layer keeps the file the lower layer meant. `command` keeps that rule for files and never applies it to a bare name: `git` declared in the global layer is still the `git` on `PATH`, not a file under the store.
 
-## 4. `argv`
+## 4. `argv`, `cwd` and `env`
 
 Arguments always placed before the caller's own, on `run` only. `{ "command": "git", "argv": ["log", "--oneline"] }` invoked as `crunes run log -n 5` executes `git log --oneline -n 5`. An argument's default value when the caller omits it belongs to the argument schema, not here. A rune that names a program and adds nothing to it re-exposes the program unchanged, which the vision's reading of [wrapping a command](/vision/multi-runtime-runes.md) does not count as earning an entry.
+
+`cwd` is the folder a script or program starts in, relative to the project root, which it is without `cwd`. The path in `command` never depends on it. `env` is an object of variables added to the environment, with text values.
 
 ## 5. Defaults between blocks
 
@@ -112,7 +118,7 @@ A higher layer may extend a value instead of replacing it: `key+` adds entries a
 
 The same rule governs a plugin rune, with the plugin's manifest as the lowest layer: a project that declares `allow` in a block of a `marketplace@plugin:rune` entry replaces the plugin's grants for that block, and only that block; `allow+` adds to them.
 
-**Placeholders are filled after the merge.** `${env:NAME}`, `${env:NAME:-default}` and `${vars:name}` work in `allow`, `deny` and `run.argv`, and the `env` forms in `vars`; names, descriptions and `command` are taken as written. A list var gives one rule, or one argument, per entry. An unknown placeholder is refused when the file is read; a missing variable is an error only when the rune runs, so it does not affect the project's other runes. The [Permission concept](/concepts/permission.md) sets out what a missing or unusual value does to a rule.
+**Placeholders are filled after the merge.** `${env:NAME}`, `${env:NAME:-default}` and `${vars:name}` work in `allow`, `deny`, `run.argv`, `run.cwd` and `run.env`, and the `env` forms in `vars`; names, descriptions and `command` are taken as written. A list var gives one rule, or one argument, per entry, and is refused in `cwd` and `env`. An unknown placeholder is refused when the file is read; a missing variable is an error only when the rune runs, so it does not affect the project's other runes. The [Permission concept](/concepts/permission.md) sets out what a missing or unusual value does to a rule.
 
 **Validation runs twice for the same reason.** Each layer is checked as it is read, for what a single layer can get wrong on its own: a block's shape, an unknown field, `path` beside `run` in the same entry. The merged entry is then checked whole, for what only the combination can show — a `run` block whose command no layer declares, or grants one layer adds to a native command another declares.
 
