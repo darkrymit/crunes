@@ -61,7 +61,7 @@ The process is invoked as the `command`, then the entry's `argv`, then the calle
 | `CRUNES_ARGS` | The parsed arguments as JSON — only when the rune has a schema |
 | `CRUNES_VARS` | The entry's `vars` as a JSON object, `{}` when it has none |
 
-  The caller's environment may already hold other `CRUNES_` variables — `CRUNES_BASH` or `CRUNES_NO_GLOBAL` set by the user, `CRUNES_NO_TIMEOUT` set by crunes on a job it starts. They pass through unchanged and are not part of this contract.
+  The caller's environment may already hold other `CRUNES_` variables — `CRUNES_BASH` or `CRUNES_NO_GLOBAL` set by the user, `CRUNES_NO_TIMEOUT` set by crunes on a job it starts, `CRUNES_CALL_CHAIN` naming the runes that wait for this one. They pass through unchanged and are not part of this contract.
 
 * **Standard streams** — in text format, the caller's own: standard input, output and error are inherited, so `cat data.csv | crunes run import` works and a terminal stays a terminal. In `json` and `jsonl`, which jobs and calling runes use, standard output is captured. Which applies is [Invocation output](/specs/invocation-output.md).
 * **Interrupts** — the script stops when the invocation is interrupted. See section 6 for why forwarding is not simply "send the signal on".

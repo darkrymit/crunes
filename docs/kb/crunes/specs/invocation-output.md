@@ -55,7 +55,7 @@ A script with `"output": "sections"` is read line by line in every format; see t
 
 ## 5. Errors and exit codes
 
-Errors go to standard error. In `json` and `jsonl` the failure is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. A denied permission has the code `PERMISSION_DENIED` and, as its hint, the `crunes config allow` command that grants exactly what was denied.
+Errors go to standard error. In `json` and `jsonl` the failure is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. A denied permission has the code `PERMISSION_DENIED` and, as its hint, the `crunes config allow` command that grants exactly what was denied. A rune called too deep in a chain of waiting runes has the code `CALL_DEPTH`.
 
 | Exit | Meaning |
 |---|---|
