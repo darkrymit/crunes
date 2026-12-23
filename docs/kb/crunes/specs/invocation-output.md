@@ -34,7 +34,7 @@ Any other value is a usage error. `CRUNES_FORMAT` sets the default. A consumer t
 
 **In text format a script is not captured.** Its standard input, output and error are the caller's own, and its exit code is crunes's, unchanged. A terminal stays a terminal, so colour, pagers and prompts work as when the script is run by hand. A section filter is refused, because there is nothing to filter.
 
-**In `json` and `jsonl` it is captured.** Its standard output becomes one section named `output`, its standard error passes through, and a non-zero exit code makes the rune failed, with the code in the message.
+**In `json` and `jsonl` it is captured.** Its standard output becomes one section named `output`, its standard error passes through, and a non-zero exit code makes the rune failed. Crunes ends with that same code, so a check that reports "found nothing" as 7 means the same in every format and to a rune that calls it.
 
 A script with `"output": "sections"` is read line by line in every format; see the [script rune contract](/specs/script-rune-contract.md).
 
@@ -51,7 +51,7 @@ A script with `"output": "sections"` is read line by line in every format; see t
 
 `crunes docs utils section` prints the exact types.
 
-**A section of an unknown kind, or without the data its kind needs, fails the rune** with the same message in every format. The check happens where the rune hands the section over, so a JSON consumer never receives as a success what text output could not show.
+**A section of an unknown kind, or without the data its kind needs, fails the rune** with the same message in every format. A number given as text content counts as text, and programs read it as a string. The check happens where the rune hands the section over, so a JSON consumer never receives as a success what text output could not show.
 
 ## 5. Errors and exit codes
 
@@ -64,7 +64,7 @@ Errors go to standard error. In `json` and `jsonl` the failure is also an object
 | 2 | Wrong usage: an unknown flag or format, no rune key, or an option the rune does not declare |
 | 124 | Stopped by its time limit, the convention of `timeout(1)` |
 
-A script rune run in text format passes its own code through, and one killed by a signal reports 128 plus the signal's number, as a shell does.
+A script rune passes its own code through in every format, and one killed by a signal reports 128 plus the signal's number, as a shell does.
 
 **A reader that leaves early is not an error.** Piping `crunes run` into `head` ends quietly with status 0.
 
