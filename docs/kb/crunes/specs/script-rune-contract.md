@@ -86,7 +86,7 @@ A script rune is reached through the same resolution as any other rune, so the c
 
 These follow from existing behaviour and bind the implementation; they are not choices.
 
-* **A script rune is crunes's child process.** `crunes` 0.9 runs as a single process — the earlier re-spawn for `--no-node-snapshot` is no longer in the source, although `crunes-cli` still records it. Called through `rune.exec`, the script is a grandchild: the calling crunes, the child crunes, then the script.
+* **A script rune is crunes's child process.** `crunes` runs as a single process. Called through `rune.exec`, the script is a grandchild: the calling crunes, the child crunes, then the script.
 * **An interrupt from a terminal reaches the whole foreground process group**, so the script usually receives it directly. Forwarding it again from crunes delivers it twice; forwarding exists for interrupts that did not come from a terminal, such as a parent process signalling crunes.
 * **A script's exit code passes through only in text format.** Captured, a non-zero code makes the rune failed and crunes exits `1`, with the script's code in the message.
 * **A signal-killed child yields no exit code.** In text format, crunes reports the shell convention, 128 plus the signal number, so a caller sees what it would have seen running the script itself.
