@@ -41,4 +41,4 @@ A rune runs in one of two modes:
 
 **Not a shell script with extra steps.** A rune wrapping a command justifies itself by adding discovery, argument validation, structured output, and documentation.
 
-**Not a long-running service.** A rune that must outlive its invocation starts a background job tracked by the CLI.
+**Not a long-running service.** A rune that must outlive its invocation starts a background job tracked by the CLI. That job may start itself again for as long as it likes; what is limited is how many runes wait for each other at once.
