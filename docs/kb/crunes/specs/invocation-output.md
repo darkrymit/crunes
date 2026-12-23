@@ -55,7 +55,7 @@ A script with `"output": "sections"` is read line by line in every format; see t
 
 ## 5. Errors and exit codes
 
-Errors go to standard error. In `json` and `jsonl` the failure is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. A denied permission has the code `PERMISSION_DENIED` and, as its hint, the `crunes config allow` command that grants exactly what was denied. A rune called too deep in a chain of waiting runes has the code `CALL_DEPTH`.
+Errors go to standard error. In `json` and `jsonl` the failure, wrong usage included, is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. A denied permission has the code `PERMISSION_DENIED` and, as its hint, the `crunes config allow` command that grants exactly what was denied. A rune called too deep in a chain of waiting runes has the code `CALL_DEPTH`.
 
 | Exit | Meaning |
 |---|---|
@@ -71,4 +71,3 @@ A script rune passes its own code through in every format, and one killed by a s
 ## Open questions
 
 * **An exit status for isolate runes.** A script's code passes through; an isolate rune can only resolve or throw. Whether `run` gains a way to report a code, so that "found nothing" can differ from failure, is open.
-* **A usage error found before the rune is known**, such as an unknown crunes flag, prints no JSON object even when a JSON format was asked for.
