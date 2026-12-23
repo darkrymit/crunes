@@ -36,7 +36,10 @@ This replaces two fallbacks that exist today: an entry without `path` resolving 
 | Block | Fields |
 |---|---|
 | `run` | `command` (required), `argv`, `permissions`; for a script handler also `output` (`text` or `sections`) and `pass` (`raw` or `mapped`); `timeout` in seconds for either |
-| `args`, `argsRepl`, `commandsRepl`, `repl` | `command`, `permissions` |
+| `args`, `argsRepl`, `commandsRepl` | `command`, `permissions` |
+| `repl` | `command`, `permissions`, and `timeout` in seconds for each input |
+
+A key that is not one of these is refused when the file is read, at any level, with the closest known name suggested. A misspelled key that was ignored would look like a setting that has no effect.
 
 A block may be written as a string, which is shorthand for `{ "command": <string> }`.
 
@@ -44,7 +47,7 @@ An `args` block in front of a script may instead be the argument schema itself, 
 
 ### 2.2 The top level
 
-`name`, `description`, `vars` and `batch` describe the rune as a whole and stay at the top level. `plugin` stays as the alternative to `run`: an entry has exactly one of the two.
+`name`, `description` and `vars` describe the rune as a whole and stay at the top level. `plugin` stays as the alternative to `run`: an entry has exactly one of the two.
 
 ## 3. `command`
 
@@ -141,6 +144,10 @@ The same rule governs a plugin rune, with the plugin's manifest as the lowest la
 ## 9. Registering an existing script
 
 `crunes add <key> <command>` writes a `run` block naming an existing file or program, with an optional `--description`. It creates no file and declares no grants — it is the one-line way to put a script a project already has into the list, where `crunes create` scaffolds a new isolate module.
+
+### Changing an entry
+
+`crunes config get`, `set`, `unset` and `list` read and change any field by its dotted path, in the layer `--layer` names. `crunes config allow` and `deny` add one permission without replacing the list beneath it. All of them validate the file before writing it.
 
 ## 10. Migrating from the current entry
 

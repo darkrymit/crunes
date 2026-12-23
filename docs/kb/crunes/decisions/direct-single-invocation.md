@@ -7,7 +7,9 @@ tags: [decision, output, run, script]
 
 # Single invocations are direct
 
-**Status: decided.** Part of [Runes in any language](/vision/multi-runtime-runes.md). The resulting contract is [Invocation output](/specs/invocation-output.md).
+**Status: decided; replaced in part.** [The next CLI surface](/decisions/next-cli-surface.md) removed batches and with them the framed text mode, so every text invocation is direct now. What follows is the record of the earlier fork.
+
+**When it was decided.** Part of [Runes in any language](/vision/multi-runtime-runes.md). The resulting contract is [Invocation output](/specs/invocation-output.md).
 
 ## Context
 

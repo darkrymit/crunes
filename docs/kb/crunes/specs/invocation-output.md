@@ -1,82 +1,74 @@
 ---
 type: spec
 title: Invocation output
-description: Where each stream of a crunes run invocation goes — standard output, standard error, standard input and the exit status — for isolate and script runes, in a direct single invocation and in the framed modes that batches, JSONL, jobs and bench use.
-tags: [spec, output, run, script]
+description: What one crunes run invocation puts on standard output and standard error in each format, how section kinds render, and the shape of errors and exit codes, for isolate and script runes.
+tags: [spec, output, run, script, section]
 ---
 
 # Invocation output
 
-The contract that follows from [Single invocations are direct](/decisions/direct-single-invocation.md). It defines how output reaches the caller and is what the [script rune contract](/specs/script-rune-contract.md) relies on for everything a script produces.
+One invocation runs one rune; running several is the shell's job, as [The next CLI surface](/decisions/next-cli-surface.md) decided. The caller chooses the format, and the format alone decides how output arrives.
 
-**A reader that leaves early is not an error.** Piping `crunes run` into `head` crashed with an `EPIPE` stack trace ([darkrymit/crunes-cli#5](https://github.com/darkrymit/crunes-cli/issues/5)); since [darkrymit/crunes-cli#9](https://github.com/darkrymit/crunes-cli/pull/9) crunes exits `0` instead. A direct script rune is unaffected, because crunes writes nothing of its own to standard output.
+## 1. Formats
 
-## 1. Two modes, chosen by crunes
-
-An invocation is either **direct** or **framed**. Crunes decides which from the shape of the invocation; neither the caller nor the rune selects it.
-
-| Invocation | Mode |
-|---|---|
-| `crunes run <key>` — one rune, text format | direct |
-| `crunes run -b …` — a batch, even of one segment | framed |
-| `crunes run --format jsonl …` | framed |
-| A rune started by `rune.exec` or `rune.job.start` — a child `crunes run --format jsonl` | framed |
-| A rune run by `crunes bench` | framed, output discarded |
-
-A batch of one segment is framed because `-b` is a request to treat output as one of several streams; the caller who writes it is preparing to add more.
-
-## 2. Direct mode
-
-### Isolate rune
-
-| Stream | Behaviour |
-|---|---|
-| Standard output | The rune's sections, each rendered as markdown — its name or title as a heading, then its content — separated by a blank line. No prefix. Sections stream as the rune emits them, as they do today. |
-| Standard error | The rune's `console` output and logger lines, unprefixed or with the level only. Crunes's own errors and permission hints, as today. |
-| Standard input | Not read. |
-| Exit status | `0` when `run` resolves, `1` when it throws. |
-| Section filter (`-s`) | Applies, as today. |
-
-### Script rune
-
-| Stream | Behaviour |
-|---|---|
-| Standard output, standard error, standard input | **The caller's own.** Crunes spawns the script with its streams inherited and reads none of them. A terminal stays a terminal, so colour, progress, pagers and prompts behave as they do when the script is run by hand. |
-| Exit status | **The script's exit code**, passed through unchanged. |
-| Section filter (`-s`) | **Refused.** Crunes captures nothing, so there is nothing to filter. |
-
-Crunes writes nothing to standard output in direct mode for a script rune. Its own errors — an unknown key, a missing interpreter, the missed-rename guard, an argument the schema parser rejects — go to standard error before the script is spawned, and the exit status is `1`.
-
-## 3. Framed mode
-
-Framed mode keeps today's shape for everything a reader needs to tell apart, with one change: in text format, diagnostics move to standard error.
-
-| Stream | Text format | JSONL |
+| `--format` | Standard output | For |
 |---|---|---|
-| Standard output | Each result section prefixed `[instance:key:section] name`, as today | One JSON event per line, as today: sections, and log events |
-| Standard error | Log lines, prefixed `[instance:key:log:level]`; crunes's own errors | Crunes's own errors |
-| Exit status | `1` if any rune failed, otherwise `0` | Same |
+| `text` (default) | The content of each section, as the rune emits it | reading, by a person or an agent |
+| `json` | One document, `{ "rune", "sections": [...] }`, once the rune has finished | scripts and agents |
+| `jsonl` | One event per line as the rune runs: sections, log lines, errors | `rune.exec`, jobs, streaming consumers |
 
-**A script rune in framed mode is captured.** Its standard output becomes its result, handled as a string returned from an isolate `run` — which requires [darkrymit/crunes-cli#1](https://github.com/darkrymit/crunes-cli/issues/1) fixed — and its standard error is passed through as diagnostics. A non-zero exit code makes the rune failed, with its code reported in the failure message.
+Any other value is a usage error. `CRUNES_FORMAT` sets the default. A consumer that parses output uses `json` or `jsonl`; text output has no stable shape to parse.
 
-**No rune in a batch reads standard input.** One input stream cannot be shared meaningfully between several runes, and the first to read it would consume what a later one expected. A script rune in a batch starts with standard input closed. `rune.exec` keeps its own `stdin` option, which writes to the child it starts.
+## 2. Isolate runes
 
-## 4. What does not change
+| Stream | `text` | `json`, `jsonl` |
+|---|---|---|
+| Standard output | Sections, separated by a blank line | The document or the events, nothing else |
+| Standard error | The rune's log lines, unlabelled; crunes's own errors | Crunes's own errors; with `json`, log lines too |
 
-* **JSONL is unchanged** as a format. It remains the stable shape for any consumer that parses crunes's output, and the wire format of `rune.exec`.
-* **The REPL is unchanged.** It is isolate-only and has its own input and output protocol.
-* **Batch syntax, the `batch.allow` rule, and the order segments run in** are unchanged.
+**Text prints content only.** A heading appears only when the rune sets `title`. The section's `name` and `attrs` are never printed: they are what `-s` and the JSON formats use. A rune that wraps a server prints what the server prints.
 
-## 5. Choosing direct output in a skill or a script
+**The section filter** is a run flag, `crunes run -s a,b <rune>`. It selects by name, with globs, from what the rune emits and returns. When nothing matches, a warning on standard error lists the names there were.
 
-A consumer that wants output it can parse should ask for it: `--format jsonl` is stable in both single and batch invocations. Text output is for reading — by a person or an agent — and in direct mode it is whatever the rune printed.
+## 3. Script runes
 
-## Decided while building
+**In text format a script is not captured.** Its standard input, output and error are the caller's own, and its exit code is crunes's, unchanged. A terminal stays a terminal, so colour, pagers and prompts work as when the script is run by hand. A section filter is refused, because there is nothing to filter.
 
-* **A signal-killed script** run alone reports 128 plus the signal number, the shell convention, so the caller sees what it would have seen running the script itself.
-* **Log lines in direct mode** go to standard error unlabelled, as a program's own diagnostics would; framed, they keep the `[instance:key:log:level]` label.
+**In `json` and `jsonl` it is captured.** Its standard output becomes one section named `output`, its standard error passes through, and a non-zero exit code makes the rune failed, with the code in the message.
+
+A script with `"output": "sections"` is read line by line in every format; see the [script rune contract](/specs/script-rune-contract.md).
+
+## 4. Section kinds
+
+| Kind | Data | Text output |
+|---|---|---|
+| `markdown`, `text`, `code` | `content` | As written |
+| `tree` | `root` | A tree; ASCII with `--plain` |
+| `table` | `columns`, `rows` | Aligned to the terminal's width; tab-separated when piped or with `--plain` |
+| `kv` | `pairs` | An aligned key column |
+| `list` | `items` | One bullet per item |
+| `json` | `value` | Indented JSON |
+
+`crunes docs utils section` prints the exact types.
+
+**A section of an unknown kind, or without the data its kind needs, fails the rune** with the same message in every format. The check happens where the rune hands the section over, so a JSON consumer never receives as a success what text output could not show.
+
+## 5. Errors and exit codes
+
+Errors go to standard error. In `json` and `jsonl` the failure is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. A denied permission has the code `PERMISSION_DENIED` and, as its hint, the `crunes config allow` command that grants exactly what was denied.
+
+| Exit | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | The rune failed, was denied, or does not exist |
+| 2 | Wrong usage: an unknown flag or format, no rune key, or an option the rune does not declare |
+| 124 | Stopped by its time limit, the convention of `timeout(1)` |
+
+A script rune run in text format passes its own code through, and one killed by a signal reports 128 plus the signal's number, as a shell does.
+
+**A reader that leaves early is not an error.** Piping `crunes run` into `head` ends quietly with status 0.
 
 ## Open questions
 
-* **The heading on a single-section rune.** Direct mode prints each section's name as a markdown heading. For a rune that returns exactly one section, the heading may be noise; omitting it in that case makes output depend on the number of sections.
-* **An exit status for isolate runes.** A script's code passes through; an isolate rune can only resolve or throw. Whether `run` gains a way to report a code — so an isolate rune over a check can return "found nothing" as distinct from failure — is open.
+* **An exit status for isolate runes.** A script's code passes through; an isolate rune can only resolve or throw. Whether `run` gains a way to report a code, so that "found nothing" can differ from failure, is open.
+* **A usage error found before the rune is known**, such as an unknown crunes flag, prints no JSON object even when a JSON format was asked for.

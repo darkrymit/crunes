@@ -27,13 +27,11 @@ A rune today has lifecycles — `args`, `run`, `dispose`, and the REPL family �
 
 The first cut takes one step toward it. [Rune configuration](/specs/rune-config.md) gives every lifecycle crunes executes in its own context a block of its own, and the [script rune contract](/specs/script-rune-contract.md) lets a script serve `run` behind a schema built in the isolate. Every other slot stays isolate-only, and the contract is shaped so that each one opened to scripts later is additive: a script written against it keeps working unchanged.
 
-## Direct when alone, framed when shared
+## Nothing in between
 
-A rune run alone should reach its caller the way a command does. Today it cannot: every invocation is run as a batch of one, so a single rune's output is framed, its logs share standard output with its result, and its exit status can only say pass or fail. That shape is what a batch needs and what nothing else does.
+A rune should reach its caller the way a command does. In text format a script owns the terminal, pipes as it always did, prompts if it needs to, and returns its own exit code. Everything crunes contributes — the name in `crunes list`, the page in `crunes docs rune`, the parsed schema — happens before the script starts.
 
-[Single invocations are direct](/decisions/direct-single-invocation.md) keeps the framing where several streams share one channel — batches, JSONL, jobs — and drops it everywhere else. For a script rune the result is that crunes disappears at run time: the script owns the terminal, pipes as it always did, prompts if it needs to, and returns its own exit code. Everything crunes contributes — the name in `crunes list`, the page in `crunes docs rune`, the parsed schema — happens before the script starts.
-
-It enriches the isolate side as much. A single isolate rune's output becomes plain markdown on standard output, with its diagnostics on standard error: the shape an agent reads cheapest and a pipeline expects. And because JSONL is untouched, a program that wants structure asks for it explicitly, instead of every caller paying for structure it never parses.
+It enriches the isolate side as much. An isolate rune's output is its sections' content on standard output, with its diagnostics on standard error: the shape an agent reads cheapest and a pipeline expects. A program that wants structure asks for `--format json` or `jsonl`, instead of every caller paying for structure it never parses. [Invocation output](/specs/invocation-output.md) is the contract.
 
 ## What it refuses
 

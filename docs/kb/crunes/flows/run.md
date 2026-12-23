@@ -1,13 +1,13 @@
 ---
 type: flow
 title: crunes run
-description: The execution path of one crunes run invocation from key to output — where the entry's blocks are read, where the schema is built and the call parsed, where the path splits between the isolate and a native process, and where a single invocation goes direct while a framed one is captured.
+description: The execution path of one crunes run invocation from key to output — where the entry's blocks are read, where the schema is built and the call parsed, where the path splits between the isolate and a native process, and where a script gets the caller's streams or is captured.
 tags: [flow, run]
 ---
 
 # `crunes run`
 
-The sequence of a `crunes run` invocation across both isolate runes and script runes. Flag parsing, batch splitting and key resolution precede this path; how output reaches the caller is described in [Invocation output](/specs/invocation-output.md).
+The sequence of a `crunes run` invocation across both isolate runes and script runes. Flag parsing and key resolution precede this path; how output reaches the caller is described in [Invocation output](/specs/invocation-output.md).
 
 ```mermaid
 flowchart TD
@@ -24,17 +24,19 @@ flowchart TD
     build_schema --> parse_call[parse the call against the schema<br/>answer --help here]
     parse_call --> dispatch{run runtime}
     pass_through --> dispatch
-    dispatch -->|isolate| isolate_run[today's isolate path]
+    dispatch -->|isolate| check_options{undeclared option?}
+    check_options -->|yes| usage_error([say so, exit 2])
+    check_options -->|no| isolate_run[run in a fresh isolate]
     dispatch -->|native| find_interpreter[find the interpreter]
-    find_interpreter --> invocation_mode{direct or framed?}
-    invocation_mode -->|direct| spawn_inherit[spawn with the caller's streams<br/>command, argv, caller arguments, CRUNES_ variables]
+    find_interpreter --> script_format{format}
+    script_format -->|text| spawn_inherit[spawn with the caller's streams<br/>command, argv, caller arguments, CRUNES_ variables]
     spawn_inherit --> pass_status([script's exit code is crunes's])
-    invocation_mode -->|framed| spawn_capture[spawn capturing output<br/>standard input closed in a batch]
+    script_format -->|json or jsonl| spawn_capture[spawn capturing output]
     spawn_capture --> captured_result[standard output is the result<br/>non-zero exit marks the rune failed]
-    isolate_run --> isolate_output{direct or framed?}
-    isolate_output -->|direct| print_markdown([sections as markdown on stdout<br/>logs on stderr])
-    isolate_output -->|framed| render_framed([framed as today<br/>logs on stderr in text format])
-    captured_result --> render_framed
+    isolate_run --> isolate_format{format}
+    isolate_format -->|text| print_content([section content on stdout<br/>logs on stderr])
+    isolate_format -->|json or jsonl| print_json([document or events on stdout])
+    captured_result --> print_json
 ```
 
 ## 1. The entry is read, not searched
@@ -49,18 +51,18 @@ The resolved entry must have a `run` block. Nothing is looked up by convention: 
 
 The schema comes from the `args` block if there is one, or from the `args` export of an isolate `run` module if there is not. Either way it is built in an isolate of its own under the grants the configuration spec assigns, and cached unless the module opts out.
 
-With a schema, the call is parsed against it here and `--help` is answered by crunes; no script is spawned for it. Parsing enforces nothing — see the [script rune contract](/specs/script-rune-contract.md). Without a schema, arguments pass through unparsed, `--help` included.
+With a schema, the call is parsed against it here and `--help` is answered by crunes; no script is spawned for it. What is enforced for a script is in the [script rune contract](/specs/script-rune-contract.md). An isolate rune is stopped with status 2 on an option its `args` export does not declare, unless it calls `allowUnknownOptions()`; `--help` is answered for it unless it declares that option itself. Without a schema, arguments pass through unparsed, `--help` included.
 
 ## 4. The path splits twice
 
-**By runtime.** An isolate `run` module continues down today's path: a fresh isolate, the utils bridge, `run`, then `dispose`. A native handler has its interpreter found — or none needed for a program — and is started from the project root with `command`, then `argv`, then the caller's arguments, and the environment the contract lists.
+**By runtime.** An isolate `run` module gets a fresh isolate, the utils bridge, `run`, then `dispose`. A native handler has its interpreter found — or none needed for a program — and is started from the project root with `command`, then `argv`, then the caller's arguments, and the environment the contract lists.
 
-**By invocation.** A single rune in text format is direct; a batch, `--format jsonl`, a child started by `rune.exec` or a job, and `crunes bench` are framed. Crunes decides this from the invocation; the rune has no say. See [Single invocations are direct](/decisions/direct-single-invocation.md).
+**By format.** In text format output reaches the caller as it is; in `json` and `jsonl` it is structured data. The caller chooses the format; the rune has no say.
 
-## 5. Direct: nothing in between
+## 5. Text: nothing in between
 
-A direct script is spawned with the caller's standard input, output and error, and crunes reads none of them. When it exits, its code is crunes's. A direct isolate rune prints its sections as markdown on standard output as it emits or returns them, and its `console` output goes to standard error.
+A script is spawned with the caller's standard input, output and error, and crunes reads none of them. When it exits, its code is crunes's. An isolate rune's sections are printed as it emits or returns them, content only, and its `console` output goes to standard error.
 
-## 6. Framed: captured and labelled
+## 6. JSON: captured
 
-A framed script is captured: its standard output becomes its result, handled as a string returned from an isolate `run`, and a non-zero exit marks it failed. From there it reaches the same framed renderer as an isolate rune, which is why JSONL, `rune.exec`, batches and section filters need no knowledge of which runtime produced the result.
+A script is captured: its standard output becomes its result, handled as a string returned from an isolate `run`, and a non-zero exit marks it failed. From there it is a section like any other, which is why `rune.exec`, jobs and section filters need no knowledge of which runtime produced it.
