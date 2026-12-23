@@ -2,14 +2,12 @@
 type: decision
 title: The next CLI surface
 description: Change only what removes complexity or fixes real misuse, so batch goes, pure renames stay, text output drops its wrappers and the REPL moves to pi-tui with a separate daemon front end — chosen over a full rename pass and over patching the existing surface.
-tags: [decision, proposal, cli, output, repl]
-status: draft
-generated: { by: claude-code/claude-opus-5-5 }
+tags: [decision, cli, output, repl]
 ---
 
 # The next CLI surface
 
-**Status: decided, not built (2026-12-09).** The resulting contracts are [Invocation (proposed)](/specs/invocation.md), [CLI surface (proposed)](/specs/cli-surface.md) and [REPL (proposed)](/specs/repl.md).
+**Status: decided 2026-12-09, built for crunes 0.15.** The resulting contracts are [Invocation output](/specs/invocation-output.md) and [Rune configuration](/specs/rune-config.md); the REPL is described in the [crunes repl flow](kb:crunes-cli/flows/repl.md).
 
 ## Context
 
@@ -43,5 +41,15 @@ Crunes is pre-1.0 with a handful of users, so breaking changes were allowed.
 
 ## Left out on purpose
 
-* Parallel batch, rune-to-rune dependencies and result caching. They would make crunes a general task runner, which [Context runes](kb:crunes/vision/context-runes.md) refuses.
-* Every command and flag not named in the proposals.
+* Parallel batch, rune-to-rune dependencies and result caching. They would make crunes a general task runner, which [Context runes](/vision/context-runes.md) refuses.
+* Every command and flag not named above. A command or flag changes only when the change removes code or complexity, or fixes misuse people actually hit.
+
+## Decided while building
+
+* **An option a rune does not declare stops it**, with status 2, before `run` is called. `builder.allowUnknownOptions()` is the way out. It was opt-in through `rune.guard`, so a typo such as `--limt 3` was silently ignored by every rune that had not opted in.
+* **A called rune has the same limit on computing as one run directly.** A caller that only waits never reaches its own limit, so it cannot stand in for the rune it called.
+* **A denied permission is an error of its own in JSON**, with the granting command as its hint, because an agent should not have to find it inside a paragraph.
+
+## Not built
+
+`crunes run` prints markdown and code as written, also on a terminal; styling them there was part of the design. The proposed `end` event in JSONL does not exist either: the stream ends when the process does.

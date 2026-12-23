@@ -61,26 +61,25 @@ The process is invoked as the `command`, then the entry's `argv`, then the calle
 | `CRUNES_ARGS` | The parsed arguments as JSON — only when the rune has a schema |
 | `CRUNES_VARS` | The entry's `vars` as a JSON object, `{}` when it has none |
 
-  The caller's environment may already hold other `CRUNES_` variables — `CRUNES_BASH` or `CRUNES_NO_GLOBAL` set by the user, `CRUNES_NO_TIMEOUT` set by crunes on a process it spawns for `rune.exec`. They pass through unchanged and are not part of this contract.
+  The caller's environment may already hold other `CRUNES_` variables — `CRUNES_BASH` or `CRUNES_NO_GLOBAL` set by the user, `CRUNES_NO_TIMEOUT` set by crunes on a job it starts. They pass through unchanged and are not part of this contract.
 
-* **Standard streams** — in a single invocation, the caller's own: standard input, output and error are inherited, so `cat data.csv | crunes run import` works and a terminal stays a terminal. In a batch, JSONL, a job or `bench`, output is captured and standard input is closed. Which applies is [Invocation output](/specs/invocation-output.md).
+* **Standard streams** — in text format, the caller's own: standard input, output and error are inherited, so `cat data.csv | crunes run import` works and a terminal stays a terminal. In `json` and `jsonl`, which jobs and calling runes use, standard output is captured. Which applies is [Invocation output](/specs/invocation-output.md).
 * **Interrupts** — the script stops when the invocation is interrupted. See section 6 for why forwarding is not simply "send the signal on".
 
 ## 4. What crunes does with the result
 
-What crunes does with a script's output depends on whether the invocation is direct or framed; [Invocation output](/specs/invocation-output.md) is the whole contract, and this is its summary for scripts.
+What crunes does with a script's output depends on the format; [Invocation output](/specs/invocation-output.md) is the whole contract, and this is its summary for scripts.
 
-* **Run alone, a script rune is not captured.** Its streams are the caller's and its exit code is crunes's exit code, unchanged. Crunes adds nothing to its output and takes nothing from it, so a script rune run alone behaves as its script does run by hand.
-* **In a batch, JSONL, a job or `bench`, it is captured.** Standard output becomes the rune's result, handled as a string returned from an isolate `run` is handled; standard error passes through as diagnostics; a non-zero exit code makes the rune failed, with the code in the failure message.
-* **Structured output is declared, never inferred.** With `"output": "sections"` in the `run` block, crunes reads standard output line by line, and a line shaped like a `--format jsonl` event is that event: `{"type": "section", "section": {"name", "data"}}` is a section, `{"type": "log", "level", "message"}` a log line. Any other line is plain text. There is one wire shape, the one crunes already prints, so a script relaying another rune's JSONL passes it through unchanged. Run alone, sections are rendered as markdown as they arrive, log lines go to standard error, plain text prints in place, and `rune[-s name]` filters sections. Framed, sections and log lines stream as events, labelled like any rune's, and plain text is gathered into one `output` section after the sections. The exit code behaves as without the field.
-* **A timeout is declared, never assumed.** `run.timeout` is a number of seconds. A script still running when it expires is sent SIGTERM, then SIGKILL five seconds later, together with the processes it started; run alone it ends with status 124, the convention of `timeout(1)`, and captured it fails the rune. A script has no timeout unless its entry declares one, because a build or a test suite routinely outlasts any default. On an isolate module, `run.timeout` replaces the default 30 seconds.
+* **In text format, a script rune is not captured.** Its streams are the caller's and its exit code is crunes's exit code, unchanged. Crunes adds nothing to its output and takes nothing from it, so it behaves as its script does run by hand.
+* **In `json` and `jsonl`, it is captured.** Standard output becomes the rune's result, handled as a string returned from an isolate `run` is handled; standard error passes through as diagnostics; a non-zero exit code makes the rune failed, with the code in the failure message.
+* **Structured output is declared, never inferred.** With `"output": "sections"` in the `run` block, crunes reads standard output line by line, and a line shaped like a `--format jsonl` event is that event: `{"type": "section", "section": {"name", "data"}}` is a section, `{"type": "log", "level", "message"}` a log line. Any other line is plain text. There is one wire shape, the one crunes already prints, so a script relaying another rune's JSONL passes it through unchanged. In text format, sections are rendered as they arrive, log lines go to standard error, plain text prints in place, and `run -s name <rune>` filters sections. In the JSON formats, sections and log lines are events like any rune's, and plain text is gathered into one `output` section after the sections. The exit code behaves as without the field, except that a section [its kind cannot show](/specs/invocation-output.md) fails the rune once the script has ended.
+* **A timeout is declared, never assumed.** `run.timeout` is a number of seconds. A script still running when it expires is sent SIGTERM, then SIGKILL five seconds later, together with the processes it started; in text format it ends with status 124, the convention of `timeout(1)`, and captured it fails the rune. A script has no timeout unless its entry declares one, because a build or a test suite routinely outlasts any default. On an isolate module, `run.timeout` counts waiting as well as computing; without one, only 30 seconds of computing without a pause stops it.
 
 ## 5. Inside the rest of crunes
 
 A script rune is reached through the same resolution as any other rune, so the commands built on that resolution apply to it unchanged:
 
-* **`rune.exec` from another rune** spawns `crunes` as a child process and parses its JSONL output — a framed invocation, so the script is captured. The script's result arrives as that child's output, so an isolate rune can call a script rune — within its `rune.run:<key>` grant — without knowing what the script is written in.
-* **Batch invocation** (`-b a + b`) resolves each segment separately, so script and isolate runes mix in one batch. `batch.allow` matches the rune's arguments as it does today.
+* **`rune.exec` from another rune** spawns `crunes` as a child process and parses its JSONL output, so the script is captured. The script's result arrives as that child's output, so an isolate rune can call a script rune — within its `rune.run:<key>` grant — without knowing what the script is written in.
 * **Background jobs** (`rune.job.start`) run the rune in a detached `crunes` process and read its logged output, so a script rune can run as a job. A job started with `repl: true` needs a `repl` block, which a script rune may only have as an isolate module.
 
 ## 6. Interaction with how crunes runs itself
@@ -89,8 +88,8 @@ These follow from existing behaviour and bind the implementation; they are not c
 
 * **A script rune is crunes's child process.** `crunes` 0.9 runs as a single process — the earlier re-spawn for `--no-node-snapshot` is no longer in the source, although `crunes-cli` still records it. Called through `rune.exec`, the script is a grandchild: the calling crunes, the child crunes, then the script.
 * **An interrupt from a terminal reaches the whole foreground process group**, so the script usually receives it directly. Forwarding it again from crunes delivers it twice; forwarding exists for interrupts that did not come from a terminal, such as a parent process signalling crunes.
-* **Crunes's exit status is pass or fail today.** It exits `1` when any rune in the invocation failed and `0` otherwise, because every invocation is run as a batch. A direct single invocation is what lets a script's own code through; a batch of several runes still has one status to report, so it keeps pass or fail.
-* **A signal-killed child yields no exit code.** Run alone, crunes reports the shell convention, 128 plus the signal number, so a caller sees what it would have seen running the script itself.
+* **A script's exit code passes through only in text format.** Captured, a non-zero code makes the rune failed and crunes exits `1`, with the script's code in the message.
+* **A signal-killed child yields no exit code.** In text format, crunes reports the shell convention, 128 plus the signal number, so a caller sees what it would have seen running the script itself.
 
 ## 7. Trust
 
@@ -119,12 +118,11 @@ These hold from MVP0 onward, so that every later addition is additive:
 
 Each of these needs a decision before implementation; none is settled by anything above.
 
-* **Streaming captured output.** Run alone, a script streams because nothing captures it. Captured — in a batch, JSONL or a job — its standard output is held until it exits, as a string returned from an isolate `run` is. Whether captured output should instead arrive as it is written, the way `section.emit` streams an isolate rune's sections, is open. Standard error passes through as it is written in every mode, which is where a long script's progress conventionally goes. A script that declares `output: "sections"` already streams its sections and log lines as it prints them; the question remains for plain output.
+* **Streaming captured output.** In text format, a script streams because nothing captures it. Captured, its standard output is held until it exits, as a string returned from an isolate `run` is. Whether captured output should instead arrive as it is written, the way `section.emit` streams an isolate rune's sections, is open. Standard error passes through as it is written in every mode, which is where a long script's progress conventionally goes. A script that declares `output: "sections"` already streams its sections and log lines as it prints them; the question remains for plain output.
 
 Found by using MVP0 on the examples and on `crunes-cli` itself:
 
-* **A section filter is easy to write wrongly.** `rune[-s name]` filters; `rune -s name` passes `-s` to the rune. A script rune without a schema accepts the second silently, so the mistake shows only as unfiltered output.
-* **A batch needs a `batch` block on every rune in it.** That gate was written for isolate runes whose arguments may reach far; for a script rune with a mapped surface, the schema already says what may be called, and the second gate reads as friction.
+* **A section filter is easy to write wrongly.** `run -s name <rune>` filters; `run <rune> -s name` passes `-s` to the rune. A script rune without a schema accepts the second silently, so the mistake shows only as unfiltered output.
 * **`--help` does not show what a mapped rune runs.** The schema's options are listed, but not the program tokens each becomes, so a reader cannot tell from `--help` alone what `--limit 3` will do. `crunes docs rune` names the command and its fixed `argv`, not the mapping.
 * **An inline schema bloats the shared config.** A wrapper with a few options doubles the size of its entry; a `.json` file beside the script reads better and diffs on its own.
 

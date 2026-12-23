@@ -28,7 +28,7 @@ A bare key resolves against the project first, then against enabled plugins. Whe
 
 A rune runs in one of two modes:
 
-**`run` is one invocation.** For isolate runes, the sandbox is created, `run(args)` runs, and the isolate is destroyed. For script runes, the script runs direct (with caller streams and exit code) or captured (in batches or JSONL). See [Invocation output](/specs/invocation-output.md).
+**`run` is one invocation.** For isolate runes, the sandbox is created, `run(args)` runs, and the isolate is destroyed. For script runes, the script runs with the caller's streams and exit code in text format, and is captured in the JSON formats. See [Invocation output](/specs/invocation-output.md).
 
 **`repl` is an interactive session.** `crunes repl <key>` keeps the isolate alive across inputs, allowing session state and connections to survive. A rune has a REPL only when it declares a `repl` block.
 

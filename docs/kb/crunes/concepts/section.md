@@ -15,7 +15,9 @@ A section has a name, a type and its data:
 section.create('api-endpoints', { type: 'markdown', content: data })
 ```
 
-The type is what makes a section more than a string. `markdown` carries prose or a table; `tree` carries a hierarchy the renderer draws with box characters and aligned columns. The renderer knows how to display each; the rune knows neither how wide the terminal is nor whether anything is being piped.
+The type is what makes a section more than a string. A `table` carries columns and rows, a `tree` a hierarchy, `kv` pairs, `json` any value; `markdown`, `text` and `code` carry prose and source. The renderer knows how to display each; the rune knows neither how wide the terminal is nor whether anything is being piped. The kinds and what they carry are in [Invocation output](/specs/invocation-output.md).
+
+**The kind that matches the data is worth choosing.** A table sent as markdown reads the same to a person, but a program asking for JSON gets one string instead of rows.
 
 ## Why the rune does not print
 
@@ -23,12 +25,16 @@ The type is what makes a section more than a string. `markdown` carries prose or
 
 So colour, box-drawing and plain mode are a process-wide setting applied at render time, and `--plain` changes how everything displays without any rune knowing it exists.
 
-**Sections are addressable.** Because each is named, a caller can ask for one: `crunes run api[-s endpoints]` filters by name after the rune returns. A rune returning one undifferentiated blob could not be narrowed, and an agent that needed one part of it would pay for all of it.
+**Sections are addressable.** Because each is named, a caller can ask for one: `crunes run -s endpoints api` filters by name. A rune returning one undifferentiated blob could not be narrowed, and an agent that needed one part of it would pay for all of it.
 
-## Markdown fences survive plain mode
+## Only the content is printed
 
-A rendered markdown section keeps its triple-backtick fences even when colour is off. The fences are not decoration — they tell whatever reads the output that the content is markdown *source* rather than prose that happens to contain asterisks. Stripping them in plain mode would lose that distinction precisely where it matters most, since plain mode is what a pipe and an agent get.
+Text output is what the section contains, with a heading only when the rune sets a `title`. The name is an identifier for filters and programs, not something to read, and a rune's output should look like what it is about rather than like crunes.
 
-## An empty section disappears
+A markdown section keeps its triple-backtick fences even in plain mode. They tell whatever reads the output that the content is code rather than prose, and plain mode is what a pipe and an agent get.
 
-A section with no title and no renderable data renders to an empty string and is dropped from the output. This is useful — a rune can return a section conditionally without branching its return shape — and it is also a trap, because a section whose data field is misnamed vanishes in exactly the same silent way. An unknown `type` behaves similarly: the body renders as nothing and only the header survives.
+## Empty is fine, wrong is not
+
+A section with no title and empty content is left out of text output, so a rune can return a section conditionally without branching its return shape.
+
+A section whose data does not fit its type fails the rune, in every format. A misnamed field used to vanish just as an empty section does, and the author had no way to tell the two apart.

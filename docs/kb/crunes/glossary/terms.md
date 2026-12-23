@@ -11,9 +11,7 @@ tags: [glossary, vocabulary]
 
 **Section** — the named, typed container a rune returns instead of printing. See [Section](/concepts/section.md).
 
-**Direct invocation** — a single rune run in text format. Its output reaches the caller without framing: a script's streams and exit code are the caller's own, and an isolate rune prints markdown with its logs on standard error. See [Invocation output](/specs/invocation-output.md).
-
-**Framed invocation** — a batch, `--format jsonl`, a child of `rune.exec` or a job, or `crunes bench`. Output is labelled with the rune and section it came from, because one stream carries more than one thing. See [Single invocations are direct](/decisions/direct-single-invocation.md).
+**Output format** — `text`, `json` or `jsonl`, chosen by the caller. Text prints section content, and gives a script the caller's own streams and exit code; the JSON formats capture everything as data. See [Invocation output](/specs/invocation-output.md).
 
 **Script rune** — a rune whose `run.command` names a script or a program on PATH rather than an isolate module. Runs natively with caller access, validated against its argument schema. See [Script rune contract](/specs/script-rune-contract.md).
 
