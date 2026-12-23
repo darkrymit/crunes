@@ -15,7 +15,7 @@ A section has a name, a type and its data:
 section.create('api-endpoints', { type: 'markdown', content: data })
 ```
 
-The type is what makes a section more than a string. A `table` carries columns and rows, a `tree` a hierarchy, `kv` pairs, `json` any value; `markdown`, `text` and `code` carry prose and source. The renderer knows how to display each; the rune knows neither how wide the terminal is nor whether anything is being piped. The kinds and what they carry are in [Invocation output](/specs/invocation-output.md).
+The type is what makes a section more than a string. A `table` carries columns and rows, a `tree` a hierarchy, `kv` pairs, `problems` what a check found, `json` any value; `markdown`, `text` and `code` carry prose and source. The renderer knows how to display each; the rune knows neither how wide the terminal is nor whether anything is being piped. The kinds and what they carry are in [Invocation output](/specs/invocation-output.md).
 
 **The kind that matches the data is worth choosing.** A table sent as markdown reads the same to a person, but a program asking for JSON gets one string instead of rows.
 

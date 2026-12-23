@@ -48,6 +48,7 @@ A script with `"output": "sections"` is read line by line in every format; see t
 | `kv` | `pairs` | An aligned key column |
 | `list` | `items` | One bullet per item |
 | `json` | `value` | Indented JSON |
+| `problems` | `items`, each with `severity` (`error` or `warning`), `message`, and optionally `file` and `line` | One line per problem with its place, then the counts; `No problems` for an empty list |
 
 `crunes docs utils section` prints the exact types.
 
@@ -67,19 +68,29 @@ A run that fails or is stopped is timed too. When no rune ran, there is nothing 
 
 ## 6. Errors and exit codes
 
-Errors go to standard error. In `json` and `jsonl` the failure, wrong usage included, is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. A denied permission has the code `PERMISSION_DENIED` and, as its hint, the `crunes config allow` command that grants exactly what was denied. A rune called too deep in a chain of waiting runes has the code `CALL_DEPTH`.
+Errors go to standard error. In `json` and `jsonl` the failure, wrong usage included, is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. The codes of `crunes run`:
+
+| Code | Meaning |
+|---|---|
+| `RUN_FAILED` | The rune threw, or handed over something that is not a section |
+| `PERMISSION_DENIED` | It was denied a permission. The hint is the `crunes config allow` command that grants exactly that |
+| `TIMEOUT` | Its time limit passed |
+| `CALL_DEPTH` | It was called too deep in a chain of runes that wait for each other |
+| `NO_SECTION` | `-s` matched none of its sections |
+| `UNKNOWN_RUNE` | There is no such rune |
+| `CONFIG_ERROR` | The config cannot be read |
+| `USAGE_ERROR` | Wrong usage |
+
+**Problems a rune found are not an error of the rune.** It reports them as a `problems` section. One entry with the severity `error` ends the run with status 1, also when `-s` leaves that section out; warnings alone do not. In the JSON formats the section arrives as data and no error object does, which is how a program tells a check that found something from one that broke.
 
 | Exit | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | The rune failed, was denied, or does not exist, or `-s` matched none of its sections |
+| 1 | The rune failed or does not exist, it reported a problem of severity `error`, or `-s` matched none of its sections |
 | 2 | Wrong usage: an unknown flag or format, no rune key, or an option the rune does not declare |
+| 77 | It was denied a permission, also when that kept a REPL from starting |
 | 124 | Stopped by its time limit, the convention of `timeout(1)` |
 
-A script rune passes its own code through in every format, and one killed by a signal reports 128 plus the signal's number, as a shell does.
+A script rune passes its own code through in every format, unless that is 0 and it reported errors, and one killed by a signal reports 128 plus the signal's number, as a shell does.
 
 **A reader that leaves early is not an error.** Piping `crunes run` into `head` ends quietly with status 0.
-
-## Open questions
-
-* **An exit status for isolate runes.** A script's code passes through; an isolate rune can only resolve or throw. Whether `run` gains a way to report a code, so that "found nothing" can differ from failure, is open.
