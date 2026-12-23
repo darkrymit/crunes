@@ -28,7 +28,7 @@ Any other value is a usage error. `CRUNES_FORMAT` sets the default. A consumer t
 
 **Text prints content only.** A heading appears only when the rune sets `title`. The section's `name` and `attrs` are never printed: they are what `-s` and the JSON formats use. A rune that wraps a server prints what the server prints.
 
-**The section filter** is a run flag, `crunes run -s a,b <rune>`. It selects by name, with globs, from what the rune emits and returns. When nothing matches, a warning on standard error lists the names there were.
+**The section filter** is a run flag, `crunes run -s a,b <rune>`. It selects by name, with globs, from what the rune emits and returns. When a rune has sections and none matches, the run fails with status 1, the code `NO_SECTION` and the names there were: an empty success would read as "nothing found". A rune without any section is not an error.
 
 ## 3. Script runes
 
@@ -60,7 +60,7 @@ Errors go to standard error. In `json` and `jsonl` the failure, wrong usage incl
 | Exit | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | The rune failed, was denied, or does not exist |
+| 1 | The rune failed, was denied, or does not exist, or `-s` matched none of its sections |
 | 2 | Wrong usage: an unknown flag or format, no rune key, or an option the rune does not declare |
 | 124 | Stopped by its time limit, the convention of `timeout(1)` |
 
