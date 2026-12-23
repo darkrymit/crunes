@@ -53,7 +53,19 @@ A script with `"output": "sections"` is read line by line in every format; see t
 
 **A section of an unknown kind, or without the data its kind needs, fails the rune** with the same message in every format. A number given as text content counts as text, and programs read it as a string. The check happens where the rune hands the section over, so a JSON consumer never receives as a success what text output could not show.
 
-## 5. Errors and exit codes
+## 5. Timing
+
+`crunes run --time <rune>` says how long the run took, from the start of Node to the end of the rune, split into starting crunes and the rune. The rune's part includes preparing its sandbox. What the shell or an npm launcher needs before that is not in it.
+
+| Format | Where |
+|---|---|
+| `text` | One line on standard error, after the output |
+| `json` | A `timing` object in the document, or in the error object: `totalMs`, `startMs`, `runeMs` |
+| `jsonl` | A last event of type `timing` with the same object |
+
+A run that fails or is stopped is timed too. When no rune ran, there is nothing to time.
+
+## 6. Errors and exit codes
 
 Errors go to standard error. In `json` and `jsonl` the failure, wrong usage included, is also an object on standard output: `{ "type": "error", "code", "message" }`, with a `hint` when one command fixes it. A denied permission has the code `PERMISSION_DENIED` and, as its hint, the `crunes config allow` command that grants exactly what was denied. A rune called too deep in a chain of waiting runes has the code `CALL_DEPTH`.
 
