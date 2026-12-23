@@ -52,6 +52,50 @@
         ]
       }
     },
+    "commits": {
+      "description": "A family of git commands under one rune",
+      "run": {
+        "command": "git",
+        "pass": "mapped"
+      },
+      "args": {
+        "options": [
+          {
+            "flags": "--in <folder>",
+            "description": "Another repository; git wants this before the command",
+            "to": [
+              "-C",
+              "{value}"
+            ]
+          }
+        ],
+        "commands": [
+          {
+            "name": "last",
+            "description": "The latest commit and the files it changed",
+            "to": [
+              "log",
+              "-1",
+              "--stat"
+            ]
+          },
+          {
+            "name": "search",
+            "description": "Commits whose message contains a text",
+            "to": [
+              "log",
+              "--oneline"
+            ],
+            "positionals": [
+              {
+                "spec": "<text>",
+                "to": "--grep={value}"
+              }
+            ]
+          }
+        ]
+      }
+    },
     "wait": {
       "description": "A script that outlives its timeout",
       "run": {

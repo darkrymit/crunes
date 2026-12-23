@@ -56,7 +56,10 @@ An `args` block in front of a script may instead be the argument schema itself, 
 | Value | Resolved as |
 |---|---|
 | Contains `/` or `\`, begins with `.`, is absolute, or names an isolate module (`*.rune.js`, `*.rune.mjs`) | A file, relative to the directory of the configuration layer that declared it (for a plugin, the plugin root) |
-| Any other bare name | A program on `PATH`, executed directly with no shell |
+| `crunes` | The crunes that is running |
+| Any other bare name | A program, executed directly with no shell: one the project installed in `node_modules/.bin`, `.venv` or `venv`, then one on `PATH`. For the global config and plugins, `PATH` only |
+
+On Windows a program may be a `.com`, `.exe`, `.cmd` or `.bat` file, and a file without an ending, such as `./mvnw`, stands for the one with such an ending beside it.
 
 **An isolate module is always a file**, because it can never be a program. Every other name follows the shell: `deploy.sh` on its own is a program looked up on `PATH`, and a script beside the config is written `./deploy.sh`.
 

@@ -27,7 +27,7 @@ When nothing is found, the error names every candidate tried and the variable th
 * **Without an argument schema**, crunes does not parse the caller's arguments. Everything after the rune key is passed on unchanged, `--help` included.
 * **With a schema** from the rune's `args` block, crunes parses the call against it before anything is spawned and answers `--help` itself, so `crunes docs rune` documents the rune and `--help` never reaches the script. This is new for script runes: an isolate rune today receives `help: true` among its arguments and renders its own help with `rune.helpSection`, which a script has no way to call. The script then receives both the raw arguments and the parsed result.
 
-**Crunes validates what a schema declares, for script runes.** A `<name>` positional is required; an option may declare `required` and `default`; positionals and options may declare `choices` and a `type` — `string`, `number` or `integer`. A value is a string unless its type says otherwise, so `1.10` and `007` reach the script as typed. Every problem is reported together, with the `--help` command to run, and nothing is spawned. An option the schema does not declare still reaches the script, unless the entry maps its arguments (2.1).
+**Crunes validates what a schema declares, for script runes.** A `<name>` positional is required; an option may declare `required` and `default`; positionals and options may declare `choices` and a `type` — `string`, `number` or `integer`. A value is a string unless its type says otherwise, so `1.10` and `007` reach the script as typed. Every problem is reported together, with the `--help` command to run, nothing is spawned, and the status is 2. An option the schema does not declare still reaches the script, unless the entry maps its arguments (2.1).
 
 **A schema needs no JavaScript.** The `args` block may be the schema itself, written inline as JSON, or its `command` may name a `.json` file. The shape is the one an `args(builder)` module produces — `positionals`, `options`, `examples`, `commands` — and an unknown field is refused with its path, so a typo such as `defualt` fails at load rather than being ignored. Publishing this shape is what makes it a contract: it is the format a script printing its own schema would also use.
 
@@ -40,7 +40,9 @@ When nothing is found, the error names every candidate tried and the variable th
 "args": { "options": [{ "flags": "--limit <n>", "type": "integer", "default": 5, "to": "-n{value}" }] }
 ```
 
-Without `to`, an option is passed as its own flag and a positional as its value. The program receives `argv`, then the matched command path, then the options in declaration order, then the positionals. A boolean is passed only when true. This is what lets a rune expose an option under a name the program does not use — the reading of [wrapping a command](/vision/multi-runtime-runes.md) that needs it.
+Without `to`, an option is passed as its own flag and a positional as its value. The program receives `argv`, then the options declared for the rune itself, then the matched command followed by its own options, then the positionals. An option goes where it is declared, because programs differ in what they accept before and after a command: `docker compose -f <file> up -d`. A boolean is passed only when true. This is what lets a rune expose an option under a name the program does not use — the reading of [wrapping a command](/vision/multi-runtime-runes.md) that needs it.
+
+Where a mapped schema declares commands, a call has to name one: without it, or with one that does not exist, crunes shows the commands and starts nothing. Positionals declared beside the commands lift this, because the call then has a meaning of its own.
 
 ### 2.2 Order
 

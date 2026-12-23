@@ -45,7 +45,7 @@ The resolved entry must have a `run` block. Nothing is looked up by convention: 
 
 ## 2. The runtime is known before anything runs
 
-`run.command` is classified once. A bare name is a program on `PATH`. A path is a file, and its name selects the runtime. A plain `.js` or `.mjs` file that imports `@utils` stops here, with the rename that fixes it — the one point in the flow where the file's content is read to decide anything, and it only refuses.
+`run.command` is classified once. A bare name is a program, installed in the project or on `PATH`. A path is a file, and its name selects the runtime. A plain `.js` or `.mjs` file that imports `@utils` stops here, with the rename that fixes it — the one point in the flow where the file's content is read to decide anything, and it only refuses.
 
 ## 3. The schema is settled before the handler is touched
 
