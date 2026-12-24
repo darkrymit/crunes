@@ -36,7 +36,7 @@ Node 24 lacks these seven as well:
 
 These exist but do less than the standard asks:
 
-* `fetch` always follows redirects; the `redirect` option has no effect. Only the first address is checked against the permissions.
+* A `fetch` that fails throws an `Error`, not a `TypeError`; the reason is in `code`.
 * `structuredClone` and `MessagePort` copy plain data, not a `Blob`, `File`, `CryptoKey` or another port.
 * `crypto.subtle` cannot derive keys with ECDH, and its errors have no name of their own.
 * `console` has `log`, `warn` and `error`, and shows objects as `[object Object]`.
@@ -49,7 +49,7 @@ These exist but do less than the standard asks:
 * **`logger`**, for messages with a level.
 * **`CRUNES_PLUGIN_ROOT`**, the folder of the plugin, in a plugin's runes.
 
-`fetch` is the standard one with two additions: it needs an `http.fetch` permission, and a server that has not started to answer after 30 seconds is given up on, unless the request has a `signal`.
+`fetch` is the standard one with two additions. It needs an `http.fetch` permission for each address, also for those a redirect leads to: otherwise a server the rune may ask could send it anywhere. And a server that has not started to answer after 30 seconds is given up on, unless the request has a `signal`.
 
 ## npm packages
 
