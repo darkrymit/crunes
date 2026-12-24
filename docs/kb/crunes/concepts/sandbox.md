@@ -45,7 +45,7 @@ These exist but do less than the standard asks:
 
 ## What crunes adds
 
-* **`@utils`**, the only way to files, programs, databases and everything else outside. Each call is checked against the rune's [permissions](/concepts/permission.md).
+* **`@utils`**, the only way to files, programs, SQLite and everything else outside. Plugins can add to it, as `db` does for PostgreSQL and MySQL: see [extensions](/concepts/plugin.md). Each call is checked against the rune's [permissions](/concepts/permission.md).
 * **`logger`**, for messages with a level.
 * **`CRUNES_PLUGIN_ROOT`**, the folder of the plugin, in a plugin's runes.
 

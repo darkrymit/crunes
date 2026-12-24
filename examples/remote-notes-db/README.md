@@ -1,15 +1,22 @@
 # Remote Notes Database Example
 
-A sample project showcasing `utils.db` for Postgres inside sandboxed Crunes runes.
+A sample project that uses a Postgres database from sandboxed Crunes runes, through the `db` plugin.
 
 ## Quick Start
 
-1. Initialize the project environment and database:
+1. Add the `db` plugin, once per computer. This project already turns it on:
+   ```bash
+   crunes marketplace add darkrymit/crunes-plugins
+   crunes plugin install crunes-plugins@db
+   crunes plugin trust db
+   ```
+
+2. Initialize the project environment and database:
    ```bash
    crunes run init
    ```
 
-2. Manage notes:
+3. Manage notes:
    ```bash
    # List notes (default active list)
    crunes run notes

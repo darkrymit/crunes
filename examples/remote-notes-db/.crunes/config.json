@@ -1,4 +1,7 @@
 {
+  "plugins": {
+    "crunes-plugins@db": true
+  },
   "runes": {
     "init": {
       "run": {

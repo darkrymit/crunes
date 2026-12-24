@@ -47,7 +47,7 @@ export async function run() {
 }
 ```
 
-It is for what the [sandbox](/concepts/sandbox.md) cannot do, such as keeping a connection to a database open. Anything an npm package or a script rune can do needs no extension.
+It is for what the [sandbox](/concepts/sandbox.md) cannot do, such as keeping a connection to a database open: the plugin `db` of the official marketplace is one. Anything an npm package or a script rune can do needs no extension.
 
 A plugin has at most one, declared in the manifest:
 
@@ -83,7 +83,7 @@ export default $ => ({
 })
 ```
 
-`$.handle` returns an open connection; `$.signal` is aborted when the rune ends. The sandbox half exports a function that takes the host's functions and returns those the rune gets.
+`$.handle` returns an open connection, and `$.signal` is aborted when the rune ends. `$.import('pg')` loads an npm package the manifest lists under `dependencies`; a plain `import` may not find it, because crunes installs packages in its own folder. The sandbox half exports a function that takes the host's functions and returns those the rune gets.
 
 ### What crunes sees to
 
