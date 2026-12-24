@@ -34,7 +34,7 @@ A rune runs in one of two modes:
 
 ## Two trust tiers
 
-* **Isolate runes** are untrusted by default and run strictly within permissions granted in `run.permissions` and `repl.permissions`.
+* **Isolate runes** are untrusted by default and run strictly within permissions granted in `run.permissions` and `repl.permissions`. What they find around them is in [Sandbox](/concepts/sandbox.md).
 * **Script runes** run natively with the user's full permissions. A script rune in a plugin is refused until explicitly reviewed and trusted via `crunes plugin trust`.
 
 ## What a rune is not
