@@ -7,9 +7,9 @@ tags: [repository, plugin, marketplace]
 
 # crunes-plugins
 
-The official [marketplace](/concepts/marketplace.md), and the plugins it publishes. It executes nothing on its own: every rune here runs inside the CLI's isolate under grants the installing project consented to.
+The official [marketplace](/concepts/marketplace.md), called `crunes`, and the plugins and libraries it publishes: `crunes plugin install crunes@kb`. It executes nothing on its own: every rune here runs inside the CLI's isolate under grants the installing project consented to.
 
-The repository is its own marketplace source. `.crunes-plugin/marketplace.json` at the root lists each plugin by relative path, so adding the repository as a marketplace and installing from it are the same act against the same tree.
+The repository is its own marketplace source. `marketplace.json` at the root lists each package by relative path, so adding the repository as a marketplace and installing from it are the same act against the same tree.
 
 **Its knowledge base is [`crunes-plugins`](kb:crunes-plugins/index.md)** — what a plugin manifest owes, how commands are scoped and enabled, and the traps in pairing grants to commands.
 

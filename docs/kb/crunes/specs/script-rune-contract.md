@@ -121,7 +121,7 @@ These follow from existing behaviour and bind the implementation; they are not c
 
 * A script rune runs with the full access of whoever invoked it. `crunes list` and `crunes docs rune` mark it as native and name its runtime or program.
 * `run.permissions` on a script rune is a configuration error, so that nobody reads one as a sandbox. The isolate modules in its other blocks keep their own grants.
-* **A plugin may ship script runes, and they run only once trusted.** A plugin rune's `run` block may name a script or a program, with the same fields a project script rune has. Installing the plugin does not make it runnable: it is refused until `crunes plugin trust <plugin> [rune]` has shown the user the command and the script itself and recorded their decision. Trust is pinned to a digest of the run block, the argument schema and the script's content, so an update that changes any of them is refused until trusted again. Every run of a plugin script says on standard error that it runs natively. The script receives `CRUNES_PLUGIN_ROOT`, and its relative paths resolve against the plugin root.
+* **A plugin may ship script runes, and they run only once trusted.** A plugin rune's `run` block may name a script or a program, with the same fields a project script rune has. Its code is [native code](/concepts/plugin.md): it is refused until the user has seen and trusted it, and again after any change to its folder, its schema or how it is started. Every run of a plugin script says on standard error that it runs natively. The script receives `CRUNES_PLUGIN_ROOT`, and its relative paths resolve against the plugin root.
 
 ## 8. The missed rename
 

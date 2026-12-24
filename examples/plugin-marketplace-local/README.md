@@ -18,7 +18,7 @@ crunes plugin install my-marketplace@greeter
 crunes run greeter:greet World
 ```
 
-`./my-marketplace` is a local directory containing a `.crunes-plugin/marketplace.json` registry that points at `./plugins/greeter`.
+`./my-marketplace` is a local directory containing a `marketplace.json` registry that points at `./plugins/greeter`.
 The crunes CLI resolves plugin sources relative to the marketplace root, so the plugin files stay co-located with the registry.
 
 ## What to expect

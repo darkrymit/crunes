@@ -1,4 +1,5 @@
-import { env, db, rune, section, md } from '@utils'
+import { env, rune, section, md } from '@utils'
+import { db } from '@lib/db'
 
 export async function args(b) {
   return b

@@ -18,12 +18,12 @@ Install and invoke the official `token` plugin from the crunes GitHub marketplac
 From this directory:
 
 ```bash
-crunes marketplace add darkrymit/crunes-plugins
-crunes plugin install crunes-plugins@token
+crunes marketplace add darkrymit/crunes-marketplace
+crunes plugin install crunes@token
 crunes run token:token count README.md
 ```
 
-The `marketplace add` step registers the GitHub-hosted `darkrymit/crunes-plugins` repository as a source.
+The `marketplace add` step registers the GitHub-hosted `darkrymit/crunes-marketplace` repository as a source.
 The `plugin install` step downloads the `token` plugin and prompts you to consent to its permissions.
 The `crunes run token:token count README.md` step runs the installed rune on this file.
 

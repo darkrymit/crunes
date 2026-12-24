@@ -99,7 +99,7 @@ Grants come from several places and combine by a fixed rule:
 
 ```json
 "runes": {
-  "crunes-plugins@session:session": {
+  "crunes@session:session": {
     "run": {
       "permissions": {
         "allow+": ["fs.read:~/sandboxes/**"],

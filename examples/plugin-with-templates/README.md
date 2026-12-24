@@ -6,19 +6,17 @@ A crunes plugin with two runes and a `templates/` directory — demonstrating th
 
 - A plugin with multiple runes (`add`, `list`) and per-rune permission declarations
 - `fs.append` for growing a file without overwriting
-- A `templates/` directory with a rune starter, declared in `plugin.json` under `"templates"`
+- A `templates/` directory with a rune starter, declared in `crunes.json` under `"templates"`
 - The difference between rune execution (runtime) and template instantiation (scaffolding)
 
 ## File layout
 
 ```
 plugin-with-templates/
-├── .crunes-plugin/
-│   └── marketplace.json
+├── marketplace.json
 └── plugins/
     └── notes/
-        ├── .crunes-plugin/
-        │   └── plugin.json      ← two runes + one template declared under "templates"
+        ├── crunes.json          ← two runes + one template declared under "templates"
         ├── runes/
         │   ├── add/src/index.rune.js   ← appends a timestamped note via fs.append
         │   └── list/src/index.rune.js  ← reads and displays notes.md
@@ -26,13 +24,13 @@ plugin-with-templates/
             └── new-note/src/index.rune.js  ← rune starter copied into the user's project on crunes template apply
 ```
 
-### `plugin.json` — per-rune permissions
+### `crunes.json` — per-rune permissions
 
 Each rune names its module in a `run` block and declares only the permissions it needs, inside that block. `add` needs `fs.write:./notes.md`; `list` needs `fs.read:./notes.md`. Templates are declared in a separate `"templates"` key alongside `"runes"`. The user consents to each rune's permissions separately at install time.
 
 ### `templates/` — rune starters
 
-Each folder in `templates/` is a rune project copied whole into the user's project as `.crunes/runes/<key>/` when they run `crunes template apply <plugin>:<template>`. The template is registered as a new rune in the project's `.crunes/config.json`, with the permissions declared in `plugin.json` placed in its `run` block.
+Each folder in `templates/` is a rune project copied whole into the user's project as `.crunes/runes/<key>/` when they run `crunes template apply <plugin>:<template>`. The template is registered as a new rune in the project's `.crunes/config.json`, with the permissions declared in `crunes.json` placed in its `run` block.
 
 ## How to test locally
 

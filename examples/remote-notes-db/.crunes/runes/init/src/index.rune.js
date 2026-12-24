@@ -1,4 +1,5 @@
-import { fs, shell, env, db, time, rune, section, md } from '@utils'
+import { fs, shell, env, time, rune, section, md } from '@utils'
+import { db } from '@lib/db'
 
 export async function args(b) {
   return b

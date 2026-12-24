@@ -15,13 +15,19 @@ tags: [glossary, vocabulary]
 
 **Script rune** — a rune whose `run.command` names a script or a program on PATH rather than an isolate module. Runs natively with caller access, validated against its argument schema. See [Script rune contract](/specs/script-rune-contract.md).
 
-**Native trust** — explicit authorization recorded for a plugin rune that runs natively outside the sandbox. Granted via `crunes plugin trust` after reviewing the script. See [Plugin](/concepts/plugin.md).
+**Native code** — code that runs outside the sandbox, with the user's full access: a script rune, or the native half of a library.
+
+**Native trust** — the user's agreement to run the native code of an installed package, given after seeing it and ended by any change to it. See [Plugin](/concepts/plugin.md).
 
 **Permission** — a capability token plus a scope, granted in configuration per lifecycle. See [Permission](/concepts/permission.md).
 
-**Plugin** — a distributable bundle of runes, installed per machine and enabled per project. See [Plugin](/concepts/plugin.md).
+**Plugin** — a package that gives you runes to run. Installed per machine, turned on per project. See [Plugin](/concepts/plugin.md).
 
-**Marketplace** — a named source publishing an index of installable plugins. See [Marketplace](/concepts/marketplace.md).
+**Library** — a package that gives runes functions to import, as `@lib/<name>`. See [Library](/concepts/library.md).
+
+**Extension** — a package that changes crunes itself, such as what happens before or after a run. The word is reserved; there are none yet.
+
+**Marketplace** — a named source publishing an index of plugins and libraries to install. See [Marketplace](/concepts/marketplace.md).
 
 **Rune key** — how a rune is named on the command line. Bare (`api`) for a project or global rune, qualified (`marketplace@plugin:rune`) for one inside a plugin.
 

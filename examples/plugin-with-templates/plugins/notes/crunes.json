@@ -1,5 +1,6 @@
 {
   "format": "1",
+  "kind": "plugin",
   "runes": {
     "add": {
       "name": "Notes — Add",

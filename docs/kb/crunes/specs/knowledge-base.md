@@ -292,7 +292,7 @@ kb_version: "0.2"
 ```json
 {
   "runes": {
-    "crunes-plugins@kb:kb": {
+    "crunes@kb:kb": {
       "vars": { "roots": ["docs/kb/crunes"] }
     }
   }

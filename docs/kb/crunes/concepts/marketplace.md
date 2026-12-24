@@ -7,7 +7,7 @@ tags: [concept, marketplace, plugin]
 
 # Marketplace
 
-A marketplace is a source that publishes an index of [plugins](/concepts/plugin.md). Adding one registers its name; installing from it resolves a plugin through that index.
+A marketplace is a source that publishes an index of [plugins](/concepts/plugin.md) and [libraries](/concepts/library.md), as two lists, `plugins` and `libraries`. Adding one registers its name; installing from it resolves a package through that index, by its kind and name.
 
 Four source types are recognised, classified from the source string each time rather than stored:
 
@@ -32,8 +32,6 @@ The registry key is the `name` field inside the downloaded index, not the source
 
 That is the intended behaviour for the registry and a trap for everything else. Configuration, scripts and documentation referring to the old name fail with *marketplace not found*, and nothing rewrites them.
 
-## A plugin repository can be its own marketplace
+## A repository can be its own marketplace
 
-A repository may carry `.crunes-plugin/marketplace.json` at its root listing plugins by relative path, which is how `crunes-plugins` publishes itself: one source, three plugins, each at `./plugins/<name>`.
-
-Relative paths in an index resolve against the directory containing it — and for an index inside `.crunes-plugin/`, against that directory's parent, so `./plugins/kb` means the repository root rather than the manifest folder. That rule is what allows the self-serving layout at all, and it is surprising until you know it.
+A repository may carry `marketplace.json` at its root, listing packages by relative path. That is how the official marketplace, `crunes`, publishes itself: one repository, with its plugins under `./plugins/<name>` and its libraries under `./libraries/<name>`. Relative paths resolve against the folder `marketplace.json` is in.

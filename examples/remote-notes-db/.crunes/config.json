@@ -1,6 +1,6 @@
 {
-  "plugins": {
-    "crunes-plugins@db": true
+  "libraries": {
+    "crunes@db": true
   },
   "runes": {
     "init": {
