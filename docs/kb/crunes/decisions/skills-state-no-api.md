@@ -35,3 +35,5 @@ Deriving the answer from the installed binary makes the version question disappe
 **The skills cannot be reviewed against the CLI.** Because they state no API surface, no tool can check them for drift — there is nothing to compare. What can rot is the *command names* they use, and those are checkable: every subcommand the skills invoke exists in the shipped CLI, and that is worth re-checking whenever a command is renamed.
 
 **It gives `crunes-skills` no knowledge bundle.** The repository's entire architecture is this one decision, which is why it is recorded here in the umbrella rather than in a bundle of its own — see [the knowledge base format](/decisions/knowledge-base-format.md).
+
+**Continued by** [Knowledge ships with the tool](/decisions/knowledge-ships-with-the-tool.md): since 0.15 the recipes are in crunes too, and `crunes docs list` takes the place of `crunes docs intro`.

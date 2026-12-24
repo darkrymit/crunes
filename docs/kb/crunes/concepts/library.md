@@ -43,7 +43,7 @@ It comes from a [marketplace](/concepts/marketplace.md) and is managed as plugin
 
 * **`main`** is a module in the rune's own [sandbox](/concepts/sandbox.md). What it exports is what runes import. It may use its own files, `@utils`, and the npm packages under `dependencies`.
 * **`native`**, optional, runs outside the sandbox, with Node.
-* **`types`** is a type file, and the documentation: `crunes docs library` prints it.
+* **`types`** is a type file, and the documentation: `crunes docs library` makes a page from it, with a section for each member. A `docs/` folder adds pages of its own.
 
 Most code needs no native half. Without one, a library can do no more than the rune that imports it, and there is nothing to trust.
 

@@ -19,7 +19,7 @@ Published to npm as `@darkrymit/crunes-cli`. It works standalone: no plugin, ski
 
 **Configuration layering.** Three layers — global store, project, and a gitignored local file — merged with a rule per key, and a rootless mode for directories that are not projects at all.
 
-**The documentation pipeline.** `crunes docs` renders from TypeScript declarations and from live rune schemas rather than from prose, which is why an agent with only the CLI installed gets an accurate API reference. It is also why [the skills state no API surface](/decisions/skills-state-no-api.md).
+**The documentation pipeline.** `crunes docs` renders functions from TypeScript declarations and runes from live schemas, and brings recipes and reference pages that know the project — see [knowledge ships with the tool](/decisions/knowledge-ships-with-the-tool.md). So an agent with only the CLI installed gets documentation that fits its version. It is also why [the skills state no API surface](/decisions/skills-state-no-api.md).
 
 ## Boundary
 

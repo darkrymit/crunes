@@ -9,7 +9,7 @@ tags: [repository, skills, agent]
 
 Markdown only. Four skills — `crunes`, `crunes-write-rune`, `crunes-permissions`, `crunes-write-plugin` — installed with `npx skills add darkrymit/crunes-skills` or through a Claude plugin marketplace. Each is standalone; installing one alone works.
 
-They teach judgement: when a rune is the right move instead of re-scanning a tree, how to read a permission denial back to the grant it wants, what shape a rune or plugin should take. They state no signatures, namespace lists, flag tables or command inventories, because the installed CLI generates all of that — see [skills state no API surface](/decisions/skills-state-no-api.md), which is this repository's entire architecture.
+They teach judgement: when a rune is the right move instead of re-scanning a tree, how to read a permission denial back to the grant it wants, what shape a rune or plugin should take. They state no signatures, namespace lists, flag tables or command inventories, because the installed CLI generates all of that — see [skills state no API surface](/decisions/skills-state-no-api.md), which is this repository's entire architecture. Recipes are not in them either: a skill names the page of `crunes docs` to read.
 
 **It has no knowledge bundle.** Everything true of it is the decision above plus the four files themselves, and a bundle here would hold a heading and a link. The rule that produced that is in [the knowledge base format decision](/decisions/knowledge-base-format.md).
 
