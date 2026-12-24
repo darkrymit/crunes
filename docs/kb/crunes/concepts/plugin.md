@@ -1,7 +1,7 @@
 ---
 type: concept
 title: Plugin
-description: A distributable bundle of runes and templates, installed once per machine from a marketplace and enabled per project with permissions the user consented to.
+description: A distributable bundle of runes, templates and at most one extension of @utils, installed once per machine from a marketplace and enabled per project with permissions the user consented to.
 tags: [concept, plugin, marketplace]
 ---
 
@@ -33,6 +33,70 @@ Every permission pattern approved at install is stored. On update, the new manif
 The snapshot is keyed per rune rather than per plugin. Adding a rune to a plugin is a new capability boundary, so it triggers consent even when every existing rune is untouched.
 
 This is a deliberate trade against consent fatigue: a user who is asked to re-approve an unchanged list on every patch release stops reading the list, at which point the prompt protects nothing.
+
+## Extensions: new functions for runes
+
+Runes and templates are content for a project. An **extension** adds to crunes itself: a rune imports its functions from `@utils`, as if crunes had them.
+
+```js
+import { notes } from '@utils'
+
+export async function run() {
+  const book = await notes.open('todo')
+  await book.add('buy milk')
+}
+```
+
+It is for what the [sandbox](/concepts/sandbox.md) cannot do, such as keeping a connection to a database open. Anything an npm package or a script rune can do needs no extension.
+
+A plugin has at most one, declared in the manifest:
+
+```json
+"extension": {
+  "name": "notes",
+  "description": "Notebooks on a server",
+  "host": "extension/host.js",
+  "sandbox": "extension/sandbox.js",
+  "functions": { "open": "open(title): a notebook with add(line)" }
+}
+```
+
+`functions` is what `crunes docs utils` shows, so the list can be read without running any code of the plugin. A name crunes uses itself, such as `fs`, is refused.
+
+### Two halves
+
+| Half | Runs | Job |
+|---|---|---|
+| `host` | outside the sandbox, with Node and the user's full access | does the work, and names the permission each function needs |
+| `sandbox` (optional) | in the sandbox, with web standards only and in one file | nicer functions, and all that calls the rune's own code, such as a transaction |
+
+```js
+// host.js
+export default $ => ({
+  open: {
+    permission: title => `notes.open:${title}`,
+    run: async title => {
+      const book = await connect(title, { signal: $.signal })
+      return $.handle({ add: line => book.add(line), close: () => book.end() })
+    },
+  },
+})
+```
+
+`$.handle` returns an open connection; `$.signal` is aborted when the rune ends. The sandbox half exports a function that takes the host's functions and returns those the rune gets.
+
+### What crunes sees to
+
+* **Permission first.** `permission` is asked before `run`, and starts with the name of the extension, so a user can tell where it comes from. The rune needs that [permission](/concepts/permission.md) like any other.
+* **Only plain things cross**: text, numbers, dates, bytes, lists, plain objects, streams, and handles on the way to the rune. A Node object or a function is refused by name. An error keeps its name, message and code.
+* **Nothing stays open.** What the rune did not close is closed when it ends, the newest first, also after an error or a time limit.
+* **Loaded on first use.** The host half is read when a rune first calls one of its functions.
+
+### Trust
+
+The host half can do whatever the user can, so installing the plugin is not enough: a rune that imports the extension is refused until the user has seen the file with `crunes plugin trust <plugin>`. A change to that file needs trusting again. What the file imports is not covered, as with script runes.
+
+The extension is there where its plugin is turned on, for all runes, also those of other plugins. A rune that imports it elsewhere is told which plugin to turn on.
 
 ## What a plugin may assume
 
