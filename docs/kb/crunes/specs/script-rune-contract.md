@@ -72,7 +72,9 @@ There are no conditions, no parallel programs, no passing of output from one to 
 
 The process is invoked as the `command`, then the entry's `argv`, then the caller's arguments — or, mapped, the arguments built from the schema. `crunes run deploy staging --dry-run` against `{ "command": "scripts/deploy.sh", "argv": ["--region", "eu"] }` runs the script with `--region eu staging --dry-run`.
 
-**A schema built from project state goes stale.** The schema cache is keyed on the schema module's content and the rune's `vars`, so choices read from the filesystem are frozen until the module changes. A schema module opts out with `export const cache = false`.
+**A schema module is asked at each call**, so what it reads from the environment or from files is always current. Its answer is not kept.
+
+**A command the schema does not declare stops the call** with status 2 before the script starts, unless positionals are declared beside the commands.
 
 ## 3. What the script receives
 
@@ -84,7 +86,7 @@ The process is invoked as the `command`, then the entry's `argv`, then the calle
 | `CRUNES_PROJECT_ROOT` | Absolute path of the project root |
 | `CRUNES_RUNE_KEY` | The key the rune was invoked by |
 | `CRUNES_LIFECYCLE` | `run` |
-| `CRUNES_ARGS` | The parsed arguments as JSON — only when the rune has a schema |
+| `CRUNES_ARGS` | The parsed arguments as JSON — only when the rune has a schema. An option has one name, in camel case: `--dry-run` is `dryRun`, and `--no-docker` is `docker`, true unless it is given |
 | `CRUNES_VARS` | The entry's `vars` as a JSON object, `{}` when it has none |
 
   The caller's environment may already hold other `CRUNES_` variables — `CRUNES_BASH` or `CRUNES_NO_GLOBAL` set by the user, `CRUNES_NO_TIMEOUT` set by crunes on a job it starts, `CRUNES_CALL_CHAIN` naming the runes that wait for this one. They pass through unchanged and are not part of this contract.
@@ -123,11 +125,7 @@ These follow from existing behaviour and bind the implementation; they are not c
 * `run.permissions` on a script rune is a configuration error, so that nobody reads one as a sandbox. The isolate modules in its other blocks keep their own grants.
 * **A plugin may ship script runes, and they run only once trusted.** A plugin rune's `run` block may name a script or a program, with the same fields a project script rune has. Its code is [native code](/concepts/plugin.md): it is refused until the user has seen and trusted it, and again after any change to its folder, its schema or how it is started. Every run of a plugin script says on standard error that it runs natively. The script receives `CRUNES_PLUGIN_ROOT`, and its relative paths resolve against the plugin root.
 
-## 8. The missed rename
-
-Plain `.js` now means native Node, so an isolate module that keeps its old name would run with full access. **A plain `.js` or `.mjs` handler that imports `@utils` is refused**, with the rename that fixes it. Native Node can never import `@utils`, so a match is always a missed rename. This is a guard, not the rule that chooses a runtime; `crunes doctor` runs the same check over every layer.
-
-## 9. What later lifecycles may rely on
+## 8. What later lifecycles may rely on
 
 These hold from MVP0 onward, so that every later addition is additive:
 
@@ -136,7 +134,7 @@ These hold from MVP0 onward, so that every later addition is additive:
 * **Plain standard output stays the default.** Structured output will be a mode the entry declares, never one inferred from content.
 * **The variables in section 3 keep their names and meanings.** New ones are added beside them, never in their place. The `CRUNES_` prefix belongs to crunes as a whole, so a script should not define its own variables under it.
 
-## 10. Not in MVP0
+## 9. Not in MVP0
 
 `dispose` for scripts, and a per-invocation state directory for it. Argument schemas printed by a script. REPL lifecycles for scripts. Declared interpreter versions. A PowerShell or `cmd` runtime: a `.sh` rune on Windows runs with Git Bash, found as `shell.exec` finds it, and that is the supported path.
 

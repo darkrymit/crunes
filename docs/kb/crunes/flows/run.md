@@ -45,11 +45,11 @@ The resolved entry must have a `run` block. Nothing is looked up by convention: 
 
 ## 2. The runtime is known before anything runs
 
-`run.command` is classified once. A bare name is a program, installed in the project or on `PATH`. A path is a file, and its name selects the runtime. A plain `.js` or `.mjs` file that imports `@utils` stops here, with the rename that fixes it — the one point in the flow where the file's content is read to decide anything, and it only refuses.
+`run.command` is classified once. A bare name is a program, installed in the project or on `PATH`. A path is a file, and its name selects the runtime.
 
 ## 3. The schema is settled before the handler is touched
 
-The schema comes from the `args` block if there is one, or from the `args` export of an isolate `run` module if there is not. Either way it is built in an isolate of its own under the grants the configuration spec assigns, and cached unless the module opts out.
+The schema comes from the `args` block if there is one, or from the `args` export of an isolate `run` module if there is not. Either way it is built in an isolate of its own under the grants the configuration spec assigns, at each call.
 
 With a schema, the call is parsed against it here and `--help` is answered by crunes; no script is spawned for it. What is enforced for a script is in the [script rune contract](/specs/script-rune-contract.md). An isolate rune is stopped with status 2 on an option its `args` export does not declare, unless it calls `allowUnknownOptions()`; `--help` is answered for it unless it declares that option itself. Without a schema, arguments pass through unparsed, `--help` included.
 

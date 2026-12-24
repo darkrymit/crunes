@@ -7,7 +7,7 @@ export async function args(b) {
 }
 
 export async function run(args) {
-  const minPrice = args['min-price']
+  const minPrice = args.minPrice
 
   // Stream large CSVs row-by-row without loading into memory
   const { columns, aliases, rows } = csv.readObjectsStream('data.csv', {

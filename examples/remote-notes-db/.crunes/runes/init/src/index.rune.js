@@ -3,8 +3,8 @@ import { db } from '@lib/db'
 
 export async function args(b) {
   return b
-    .option("--no-env", "Disable automatic .env creation", false)
-    .option("--no-docker", "Disable automatic docker compose startup", false)
+    .option("--no-env", "Disable automatic .env creation")
+    .option("--no-docker", "Disable automatic docker compose startup")
     .option("--help", "Show help")
     .build()
 }
@@ -14,7 +14,7 @@ export async function run(args) {
   const steps = []
 
   // 1. Setup environment file
-  if (!args.env) {
+  if (args.env) {
     const hasEnv = await fs.exists('.env')
     if (!hasEnv) {
       const hasExample = await fs.exists('.env.example')
@@ -27,7 +27,7 @@ export async function run(args) {
   }
 
   // 2. Start Docker Postgres container
-  if (!args.docker) {
+  if (args.docker) {
     steps.push('Executing `docker compose up -d`...')
     await shell.exec('docker compose up -d')
   }

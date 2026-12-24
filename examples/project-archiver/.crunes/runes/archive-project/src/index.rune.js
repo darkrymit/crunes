@@ -10,8 +10,8 @@ export async function args(b) {
 
 export async function run(args) {
   if (args.help) return rune.helpSection()
-  const targetDir = args['target-dir']
-  const backupDir = args['backup-dir']
+  const targetDir = args.targetDir
+  const backupDir = args.backupDir
 
   console.log(`[archive-project:log] Starting sync from "${targetDir}" to "${backupDir}"`)
 
