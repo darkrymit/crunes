@@ -7,7 +7,7 @@ tags: [concept, plugin, marketplace]
 
 # Plugin
 
-A plugin is a package that gives you runes: a folder with a `crunes.json` that declares them, their variables, and the permissions they need. It is how a rune written by someone else reaches a project. A package that gives runes functions to import is a [library](/concepts/library.md).
+A plugin is a package that gives you runes: a folder with a `.crunes-package/manifest.json` that declares them, their variables, and the permissions they need. It is how a rune written by someone else reaches a project. A package that gives runes functions to import is a [library](/concepts/library.md).
 
 ## Installed globally, enabled per project
 

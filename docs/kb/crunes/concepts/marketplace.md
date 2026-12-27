@@ -34,4 +34,4 @@ That is the intended behaviour for the registry and a trap for everything else. 
 
 ## A repository can be its own marketplace
 
-A repository may carry `marketplace.json` at its root, listing packages by relative path. That is how the official marketplace, `crunes`, publishes itself: one repository, with its plugins under `./plugins/<name>` and its libraries under `./libraries/<name>`. Relative paths resolve against the folder `marketplace.json` is in.
+A repository may carry `.crunes-package/marketplace.json` at its root, listing packages by relative path. That is how the official marketplace, `crunes`, publishes itself: one repository, with its plugins under `./plugins/<name>` and its libraries under `./libraries/<name>`. Relative paths resolve against the repository root (the parent of `.crunes-package/`).

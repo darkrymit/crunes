@@ -25,8 +25,8 @@ It comes from a [marketplace](/concepts/marketplace.md) and is managed as plugin
 ## Who may import it
 
 * **A rune of a project**: the libraries its config turns on, under `libraries`.
-* **A rune of a plugin**: those the plugin's `crunes.json` lists under `libraries`, whatever the project's config says. They are installed along with the plugin. A name alone means the plugin's own marketplace; `other@name` names another.
-* **A library**: the same, from its own `crunes.json`.
+* **A rune of a plugin**: those the plugin's `.crunes-package/manifest.json` lists under `libraries`, whatever the project's config says. They are installed along with the plugin. A name alone means the plugin's own marketplace; `other@name` names another.
+* **A library**: the same, from its own `.crunes-package/manifest.json`.
 
 ## What it is made of
 
