@@ -36,10 +36,9 @@ Node 24 lacks these seven as well:
 
 These exist but do less than the standard asks:
 
-* A `fetch` that fails throws an `Error`, not a `TypeError`; the reason is in `code`.
 * `structuredClone` and `MessagePort` copy plain data, not a `Blob`, `File`, `CryptoKey` or another port.
 * `crypto.subtle` cannot derive keys with ECDH, and its errors have no name of their own.
-* `console` has `log`, `warn` and `error`, and shows objects as `[object Object]`.
+* `console` has only `log`, `warn` and `error`.
 
 `WebSocket` and `Buffer` are not in the standard. For the first there is `ws` in `@utils`; the second is below.
 
