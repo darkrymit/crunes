@@ -38,7 +38,7 @@ You can query it directly from the CLI:
 crunes run api endpoints authentication
 ```
 
-Your AI assistant reaches runes the same way you do — through the CLI. Install the [crunes skills](https://github.com/darkrymit/crunes-skills) and your agent discovers what exists with `crunes list`, inspects a rune's arguments with `crunes docs rune api`, and runs it whenever it needs live project state instead of guessing or re-scanning your tree. No prompt syntax to learn, and it works the same in Claude Code, Codex, a plain terminal, or CI.
+Your AI assistant reaches runes the same way you do — through the CLI. Install [crunes-ai-plugins](https://github.com/darkrymit/crunes-ai-plugins) and your agent discovers what exists with `crunes list`, inspects a rune's arguments with `crunes docs rune api`, and runs it whenever it needs live project state instead of guessing or re-scanning your tree. No prompt syntax to learn, and it works the same in Claude Code, Codex, Gemini CLI, a plain terminal, or CI.
 
 ## Why Crunes?
 
@@ -55,8 +55,8 @@ Context-runes is split into modular packages so you only use what you need:
 
 | Repository | Description |
 |---|---|
-| [crunes-cli](https://github.com/darkrymit/crunes-cli) | Core CLI (`crunes`) — sandboxed JavaScript isolate & native script runtime providing `run`, `repl`, `docs`, `job`, `list`, `config`, `init`, `create`, `bench`, `plugin`, `template`, `marketplace`. Works standalone in any environment. |
-| [crunes-skills](https://github.com/darkrymit/crunes-skills) | Agent skills — teach Claude Code, Codex, and other agents to discover, run, and write runes. Install with `npx skills add darkrymit/crunes-skills`. |
+| [crunes-cli](https://github.com/darkrymit/crunes-cli) | Core CLI (`crunes`) — sandboxed JavaScript isolate & native script runtime providing `run`, `repl`, `docs`, `types`, `permissions`, `job`, `list`, `config`, `init`, `create`, `plugin`, `library`, `template`, `marketplace`. Works standalone in any environment. |
+| [crunes-ai-plugins](https://github.com/darkrymit/crunes-ai-plugins) | AI coding-agent integration — 7 skills, 4 subagents, a `SessionStart` hook, and Claude/Gemini manifests. Install skills with `npx skills add darkrymit/crunes-ai-plugins`. |
 | [crunes-marketplace](https://github.com/darkrymit/crunes-marketplace) | The official marketplace of plugins and libraries — add it with `crunes marketplace add darkrymit/crunes-marketplace`. |
 
 ## License

@@ -1,19 +1,16 @@
-import { json, rune, section, md } from '@utils'
+import { json, section, md } from '@utils'
 
 export async function args(b) {
   return b
     .option('--version <semver>', 'New version string (e.g. 1.2.3)')
-    .option('--help', 'Show help')
-    .build()
 }
 
 export async function run(args) {
-  if (args.help) return rune.helpSection()
   const { version } = args
-  if (!/^\d+\.\d+\.\d+/.test(version)) {
-    return section.create('error', {
-      type: 'markdown',
-      content: md.p(`Invalid version: ${md.code(version)}. Expected semver (e.g. 1.2.3).`),
+  if (!/^\d+\.\d+\.\d+/.test(version ?? '')) {
+    return section.create('problems', {
+      type: 'problems',
+      items: [{ severity: 'error', file: 'package.json', message: `Invalid version: ${version ?? '(missing)'}. Expected semver (e.g. 1.2.3).` }],
     })
   }
 

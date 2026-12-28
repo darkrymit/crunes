@@ -16,22 +16,37 @@ export async function run() {
     })
   )
 
-  return [
+  const problems = []
+  if (!pkg.name || !pkg.version) {
+    problems.push({ severity: 'error', file: 'package.json', message: 'Missing required "name" or "version" field' })
+  }
+  if (workflows.length === 0) {
+    problems.push({ severity: 'warning', file: '.github/workflows', message: 'No CI workflow files found' })
+  }
+
+  const sections = [
     section.create('package', {
       type: 'markdown',
-      title: 'Package',
       content: [
         md.p(`${md.bold(pkg.name)} v${md.code(pkg.version)}`),
         pkg.description ? md.p(pkg.description) : null,
         scriptLines.length > 0 ? md.p(`Scripts:\n${scriptLines.join('\n')}`) : null,
       ].filter(Boolean).join('\n'),
-    }),
+    }, { title: 'Package' }),
     section.create('workflows', {
       type: 'markdown',
-      title: 'CI Workflows',
       content: workflowSections.length > 0
         ? [md.p('Workflows:'), ...workflowSections].join('\n')
         : md.p('No workflows found.'),
-    }),
+    }, { title: 'CI Workflows' }),
   ]
+
+  if (problems.length > 0) {
+    sections.push(section.create('problems', {
+      type: 'problems',
+      items: problems,
+    }, { title: 'Problems' }))
+  }
+
+  return sections
 }
