@@ -15,11 +15,31 @@ The repository is its own marketplace source. `.crunes-package/marketplace.json`
 
 ## What it publishes
 
+### Plugins (15)
+
 | Plugin | Purpose |
 |---|---|
-| `git` | Workspace orientation — every repository found, with branch, tracking and recent commits |
 | `kb` | Reads knowledge bundles, including the ones this project keeps |
-| `qdev` | Quarkus Dev UI access, read-only unless a project opts into more |
+| `qdev` | Quarkus Dev UI CLI (logs, health, config, flyway, endpoints, datasources) |
+| `db` | Browse and query named PostgreSQL and MySQL databases via `@lib/db` — read-only by default |
+| `token` | Estimate token counts (OpenAI & Claude) and inspect context weight before reading |
+| `outline` | Structural code outline collapsing function and method bodies |
+| `secret` | Read config/env files with secret values masked, check keys, or run a command with loaded env |
+| `session` | Discover and read Claude Code, Antigravity, Codex, and Gemini web chat transcripts |
+| `media` | Download, transcribe, pack/unpack, and prepare video media and keyframe timelines |
+| `source` | Check whether registered outside sources (channels, repos, sites, files) moved |
+| `bucket` | Register folders anywhere on disk and find them by id, label, or README |
+| `signal` | Named timers that run a command when they expire |
+| `tla` | Run TLC model checking on TLA+ specs and render counterexamples as Mermaid statecharts |
+| `worker` | Register and run named CLI worker profiles |
+| `workspace` | Manage task-isolated git worktrees with an optional project setup rune |
+| `usage` | Show how much of each AI subscription is left and when it resets |
+
+### Libraries (1)
+
+| Library | Purpose |
+|---|---|
+| `db` (`@lib/db`) | PostgreSQL and MySQL database client (`connect`, `readOnly` transactions) |
 
 ## Why it is separate
 

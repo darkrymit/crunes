@@ -156,7 +156,7 @@ The same rule governs a plugin rune, with the plugin's manifest as the lowest la
 
 ### Changing an entry
 
-`crunes config get`, `set`, `unset` and `list` read and change any field by its dotted path, in the layer `--layer` names. `crunes config allow` and `deny` add one permission without replacing the list beneath it. All of them validate the file before writing it.
+`crunes config get`, `set`, `unset` and `list` read and change any field by its dotted path, in the layer `--layer` names. `crunes permissions allow` and `deny` add (or with `--remove`, remove) permissions without replacing the list beneath them. All of them validate the file before writing it.
 
 ## 10. Migrating from the current entry
 

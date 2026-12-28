@@ -53,3 +53,8 @@ Crunes is pre-1.0 with a handful of users, so breaking changes were allowed.
 ## Not built
 
 `crunes run` prints markdown and code as written, also on a terminal; styling them there was part of the design. The proposed `end` event in JSONL does not exist either: the stream ends when the process does.
+
+## Amendments (later in 0.15)
+
+* **`config allow/deny` → `crunes permissions show|allow|deny`** (with `--remove` and `settings.lockPermissions`).
+* **Run history (`crunes history list|show|clear`)** was added later in 0.15 for local run timing and diagnostics, separate from a grant/denial audit ledger.

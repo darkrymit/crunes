@@ -73,7 +73,7 @@ Errors go to standard error. In `json` and `jsonl` the failure, wrong usage incl
 | Code | Meaning |
 |---|---|
 | `RUN_FAILED` | The rune threw, or handed over something that is not a section |
-| `PERMISSION_DENIED` | It was denied a permission. The hint is the `crunes config allow` command that grants exactly that |
+| `PERMISSION_DENIED` | It was denied a permission. The hint is the `crunes permissions allow` command that grants exactly that |
 | `TIMEOUT` | Its time limit passed |
 | `CALL_DEPTH` | It was called too deep in a chain of runes that wait for each other |
 | `NO_SECTION` | `-s` matched none of its sections |

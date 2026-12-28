@@ -112,7 +112,7 @@ Grants come from several places and combine by a fixed rule:
 
 An entry to remove is compared exactly as written, or as a regular expression when it stands between slashes: `/gemini/`, or `/gemini/i` to ignore case. A regular expression matches anywhere in the entry unless anchored. `deny` and every entry in a rune's `vars` take the same two suffixes. A plain key and its suffixed form in one file are refused, because they contradict each other.
 
-**A plain `allow` on a plugin rune drops the plugin's own grants**, including any a later version of the plugin adds. That is the way to restrict a plugin to an exact list. To grant one thing more, write `allow+`, which is what `crunes config allow` does; `crunes doctor` reports a plain list that hides grants.
+**A plain `allow` on a plugin rune drops the plugin's own grants**, including any a later version of the plugin adds. That is the way to restrict a plugin to an exact list. To grant one thing more, write `allow+`, which is what `crunes permissions allow` does; `crunes doctor` reports a plain list that hides grants.
 
 **A plain `deny` drops inherited denies too.** Write `deny+` to add one.
 
