@@ -17,7 +17,7 @@ Today a rune may be an isolate JavaScript module or a project script (Node, Pyth
 
 **The ecosystems come back.** A Python rune imports whatever the project's virtualenv holds; a Node rune imports the TypeScript compiler. Crunes does not reimplement them behind `@utils`, and `@utils` stops having to grow to keep up.
 
-**Trust follows the runtime, and is said out loud.** An isolate rune keeps its enforced grants. A script rune runs with the full access of the person who invoked it — the same trust a `package.json` script or a `Makefile` target already has — and crunes labels it as such rather than implying a sandbox it does not provide. A plugin may ship one too, but installing the plugin does not make it runnable: the user reviews the script and trusts it, and that trust lapses when the script changes. This replaces "there is no privileged tier" in [Rune](kb:crunes/concepts/rune.md) with two tiers that are named.
+**Trust follows the runtime, and is said out loud.** An isolate rune keeps its enforced grants. A script rune runs with the full access of the person who invoked it — the same trust a `package.json` script or a `Makefile` target already has — and crunes labels it as such rather than implying a sandbox it does not provide. A plugin may ship one too, but installing the plugin does not make it runnable: the user reviews the script and trusts it, and that trust lapses when the script changes. This replaces "there is no privileged tier" in [Rune](knowledge-base:crunes/concepts/rune.md) with two tiers that are named.
 
 **Adoption starts from what exists.** A team registers the scripts it already has. Nothing has to be rewritten against a crunes API before it is useful.
 
@@ -45,7 +45,7 @@ It enriches the isolate side as much. An isolate rune's output is its sections' 
 
 ## Wrapping a command
 
-[Context runes](kb:crunes/vision/context-runes.md) says that *a rune that only wraps a shell command it could have called directly has earned nothing*, and that what justifies a rune is reading project state and shaping it. [Rune configuration](/specs/rune-config.md) lets a `run` block name a program on `PATH` with fixed arguments — which, taken alone, is exactly a rune that wraps a command.
+[Context runes](knowledge-base:crunes/vision/context-runes.md) says that *a rune that only wraps a shell command it could have called directly has earned nothing*, and that what justifies a rune is reading project state and shaping it. [Rune configuration](/specs/rune-config.md) lets a `run` block name a program on `PATH` with fixed arguments — which, taken alone, is exactly a rune that wraps a command.
 
 **The principle stands, and it is the reason such an entry earns its place.** A rune over a command is justified by what crunes adds on top of it: an argument schema that reshapes a program's full, sprawling command line into the few options a task actually needs, documentation that `crunes docs rune` renders from that schema, and fixed arguments that settle everything the caller should not have to choose. What reaches an agent is a thin surface built for the task rather than the whole program. The shaping the main vision asks for is applied to the command's interface instead of to project state.
 

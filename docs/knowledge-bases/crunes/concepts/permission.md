@@ -44,7 +44,7 @@ A rule may hold placeholders, filled in when the rune is about to run:
 | `${vars:name}` | the rune's var; a list gives one rule per entry |
 
 ```json
-"vars": { "roots": ["docs/kb", "engine/docs/kb"] },
+"vars": { "roots": ["docs/knowledge-bases", "engine/docs/knowledge-bases"] },
 "run": { "permissions": { "allow": ["fs.read:${vars:roots}/**", "fs.read:${env:CLAUDE_CONFIG_DIR}/projects/**"] } }
 ```
 

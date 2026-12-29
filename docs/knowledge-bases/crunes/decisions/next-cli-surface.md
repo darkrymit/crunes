@@ -7,7 +7,7 @@ tags: [decision, cli, output, repl]
 
 # The next CLI surface
 
-**Status: decided 2026-12-09, built for crunes 0.15.** The resulting contracts are [Invocation output](/specs/invocation-output.md) and [Rune configuration](/specs/rune-config.md); the REPL is described in the [crunes repl flow](kb:crunes-cli/flows/repl.md).
+**Status: decided 2026-12-09, built for crunes 0.15.** The resulting contracts are [Invocation output](/specs/invocation-output.md) and [Rune configuration](/specs/rune-config.md); the REPL is described in the [crunes repl flow](knowledge-base:crunes-cli/flows/repl.md).
 
 ## Context
 

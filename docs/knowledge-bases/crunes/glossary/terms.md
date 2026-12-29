@@ -43,4 +43,4 @@ tags: [glossary, vocabulary]
 
 **Job** — a process a rune spawned that outlives the invocation, tracked by the CLI as one file per job.
 
-**Bundle** — a knowledge base directory under `docs/kb/<dir>/` obeying [the layout spec](/specs/knowledge-base.md), identified by a qualified `kb:` name rather than its directory.
+**Bundle** — a knowledge base directory under `docs/knowledge-bases/<dir>/` obeying [the layout spec](/specs/knowledge-base.md), identified by a qualified `knowledge-base:` name rather than its directory.
