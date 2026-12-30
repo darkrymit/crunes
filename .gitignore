@@ -8,8 +8,8 @@
 # Sub-repos (separate GitHub repos, stored locally as subdirs)
 crunes-cli/
 crunes-aci/
-crunes-plugins/
-crunes-skills/
+crunes-marketplace/
+crunes-ai-plugins/
 
 # Local manual testing scratch directories
 scratch/

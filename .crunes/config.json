@@ -5,7 +5,7 @@
         "roots": [
           "docs/knowledge-bases/crunes",
           "crunes-cli/docs/knowledge-bases/crunes-cli",
-          "crunes-plugins/docs/knowledge-bases/crunes-plugins"
+          "crunes-marketplace/docs/knowledge-bases/crunes-marketplace"
         ]
       }
     }

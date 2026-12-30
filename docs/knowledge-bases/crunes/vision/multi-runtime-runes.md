@@ -74,8 +74,8 @@ Written out so that nothing is left describing the old model. Documents are name
 * *rune*, *core*, *plugin* and *docs* modules — resolution, config loading and per-block merging, the manifest format, and how native runes are documented.
 * *The isolate boundary* pattern — it describes the only tier there is today; it becomes one of two.
 
-**`crunes-plugins`** — every plugin manifest is updated with the run block structure and every plugin rune entry file renamed to `*.rune.js`.
+**`crunes-marketplace`** — every plugin manifest is updated with the run block structure and every plugin rune entry file renamed to `*.rune.js`.
 
-**`crunes-skills`** — all four skills describe runes as isolate JavaScript and grants by mode, and the main skill's advice on reading output assumes the framed form. Their governing rule — state no API surface — means the change is in what they teach, not in any list they carry.
+**`crunes-ai-plugins`** — all four skills describe runes as isolate JavaScript and grants by mode, and the main skill's advice on reading output assumes the framed form. Their governing rule — state no API surface — means the change is in what they teach, not in any list they carry.
 
 **`examples/`** — every example rune is renamed and every example configuration rewritten; a script rune example is added.

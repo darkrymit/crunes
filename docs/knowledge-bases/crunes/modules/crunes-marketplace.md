@@ -1,17 +1,17 @@
 ---
 type: module
-title: crunes-plugins
+title: crunes-marketplace
 description: The first-party marketplace — a repository that serves its own plugin index, holding the plugins that ship with the project rather than any runtime.
 tags: [repository, plugin, marketplace]
 ---
 
-# crunes-plugins
+# crunes-marketplace
 
 The official [marketplace](/concepts/marketplace.md), called `crunes`, and the plugins and libraries it publishes: `crunes plugin install crunes@knowledge-base`. It executes nothing on its own: every rune here runs inside the CLI's isolate under grants the installing project consented to.
 
 The repository is its own marketplace source. `.crunes-package/marketplace.json` at the root lists each package by relative path, so adding the repository as a marketplace and installing from it are the same act against the same tree.
 
-**Its knowledge base is [`crunes-plugins`](knowledge-base:crunes-plugins/index.md)** — what a plugin manifest owes, how commands are scoped and enabled, and the traps in pairing grants to commands.
+**Its knowledge base is [`crunes-marketplace`](knowledge-base:crunes-marketplace/index.md)** — what a plugin manifest owes, how commands are scoped and enabled, and the traps in pairing grants to commands.
 
 ## What it publishes
 

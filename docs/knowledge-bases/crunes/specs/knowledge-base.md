@@ -5,7 +5,7 @@ description: "The knowledge base layout as applied to this project: the standard
 tags: [knowledge-base, okf, spec]
 ---
 
-<!-- Copied from crunes-plugins: plugins/knowledge-base/docs/specs/layout.md, crunes 0.15.1. To refresh, copy it again without its comments and keep Registered extensions. -->
+<!-- Copied from crunes-marketplace: plugins/knowledge-base/docs/specs/layout.md, crunes 0.15.1. To refresh, copy it again without its comments and keep Registered extensions. -->
 
 # Knowledge base layout
 
@@ -282,7 +282,7 @@ knowledge_base_version: "0.1"
 
 **EXT.** `docs/knowledge-bases/` and the root of every bundle also have a `README.md` and an `AGENTS.md`, for readers who do not know this format. They say what this is, what to open first, and what to know before changing a page. `docs/knowledge-bases/` has an `index.md` as well, which lists the bundles and has no front matter.
 
-**EXT.** At a bundle's root these two files are not documents and need no front matter. The root index links them under `## About this knowledge base`, or `knowledge-base dead` reports them. A strict OKF check will ask for their front matter.
+**EXT.** At a bundle's root these two files are not documents and need no front matter. The root index links them under `## About this knowledge base`, or `knowledge-base page dead` reports them. A strict OKF check will ask for their front matter.
 
 The templates are copied and may be changed when there is more to say.
 
@@ -318,7 +318,7 @@ Folders with the same name hold the same kind of page everywhere: `vision/` expl
 - The front matter of a page has `type`, `title` and `description`. Its line in the `index.md` of its folder repeats the description word for word, so change both together.
 - A page in `decisions/` is not rewritten when the decision changes. Write a new one that names the old one.
 - All rules are in [specs/knowledge-base.md](specs/knowledge-base.md).
-- With crunes installed, run `crunes run knowledge-base broken --all` and `crunes run knowledge-base dead --all` afterwards.
+- With crunes installed, run `crunes run knowledge-base page broken --all` and `crunes run knowledge-base page dead --all` afterwards.
 ```
 
 ## Values
@@ -354,7 +354,7 @@ This project uses `modules/` where a page describes a part of the code, and not 
 | `crunes` (umbrella) | `docs/knowledge-bases/crunes/` | `crunes` |
 | `crunes` (umbrella), work proposals | `docs/knowledge-bases/wp/` | `crunes-wp` |
 | `crunes-cli` | `docs/knowledge-bases/crunes-cli/` | `crunes-cli` |
-| `crunes-plugins` | `docs/knowledge-bases/crunes-plugins/` | `crunes-plugins` |
+| `crunes-marketplace` | `docs/knowledge-bases/crunes-marketplace/` | `crunes-marketplace` |
 
 **A design that is not yet true of any repository lives in `crunes-wp`.** Nothing in it describes shipped behaviour: where it and another bundle disagree, the other one describes what exists. A page there names the pages it would change. When its proposal is accepted, the content is written into the bundle that owns it, as if it had never been a proposal, and the page leaves `crunes-wp`. A proposal is never accepted by moving its file.
 
@@ -372,7 +372,7 @@ This project is four git repositories, three of which are mounted inside the fir
 
 **A brief points and does not restate.** It links into the repository's bundle for the detail, and that bundle links back for the intent. Nothing compares the two, which is why neither may become a copy.
 
-**A repository with nothing of its own to say has no bundle.** The contract of `crunes-skills` is that it states no API surface, and that one decision is in the umbrella.
+**A repository with nothing of its own to say has no bundle.** The contract of `crunes-ai-plugins` is that it states no API surface, and that one decision is in the umbrella.
 
 **A link between bundles is a string nothing checks** when the other repository is not there. So it names a bundle and a page, never a path into another repository.
 

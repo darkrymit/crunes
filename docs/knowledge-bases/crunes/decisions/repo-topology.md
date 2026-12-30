@@ -11,8 +11,8 @@ tags: [repository, topology]
 |---|---|---|
 | `crunes` | Documentation, the knowledge base, examples, the proposal archive | nothing — it is the umbrella |
 | `crunes-cli` | The CLI, the sandbox, the utils API, the permission engine | npm package |
-| `crunes-skills` | Agent skills teaching an agent to discover, run and write runes | `npx skills add`, and a Claude plugin marketplace |
-| `crunes-plugins` | The first-party plugin marketplace and its plugins | a crunes marketplace source |
+| `crunes-ai-plugins` | Agent skills teaching an agent to discover, run and write runes | `npx skills add`, and a Claude plugin marketplace |
+| `crunes-marketplace` | The first-party plugin marketplace and its plugins | a crunes marketplace source |
 
 The three published repositories are cloned into the umbrella as directories it gitignores. The umbrella records *what* to clone, in its README, not *which commit*.
 
@@ -22,13 +22,13 @@ The split is by **release cadence and consumer**, which is the only line that he
 
 A single repository would publish four things on one tag. A README fix in the skills would cut an npm release of the CLI, or the skills would wait on a CLI release to ship a typo fix. Neither is acceptable, and there is no tagging scheme that makes one repository behave as three independent release trains.
 
-It would also make the permission surface dishonest. `crunes-plugins` is a marketplace that users add by URL and install from; it is meant to be readable on its own terms, by someone who has decided to trust it. Folding it into the CLI's repository would mean auditing a plugin required cloning the runtime.
+It would also make the permission surface dishonest. `crunes-marketplace` is a marketplace that users add by URL and install from; it is meant to be readable on its own terms, by someone who has decided to trust it. Folding it into the CLI's repository would mean auditing a plugin required cloning the runtime.
 
 ## Why not submodules
 
 A pinning mechanism earns its cost when a specific combination of versions has to be reproducible. Here the compatibility contract is the CLI's **published version and the API surface it exposes**, not a git tree — a plugin works against a released CLI, which a user installed from npm, not against whatever commit a pointer names.
 
-At four repositories with one developer, submodule pointer commits and detached-HEAD checkouts would be paid daily for a guarantee never used. Worse, they would be actively misleading: a pinned `crunes-plugins` commit says nothing about whether those plugins work with the CLI the user actually has installed.
+At four repositories with one developer, submodule pointer commits and detached-HEAD checkouts would be paid daily for a guarantee never used. Worse, they would be actively misleading: a pinned `crunes-marketplace` commit says nothing about whether those plugins work with the CLI the user actually has installed.
 
 ## What it costs
 

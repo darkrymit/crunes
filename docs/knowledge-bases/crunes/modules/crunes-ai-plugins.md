@@ -1,11 +1,11 @@
 ---
 type: module
-title: crunes-skills
-description: AI coding-agent integration (`crunes-ai-plugins`): 7 pointer-only skills, 4 subagents, a zero-dependency SessionStart hook, and Claude/Gemini plugin manifests, carrying no API surface or knowledge bundle of its own.
+title: crunes-ai-plugins
+description: "AI coding-agent integration: 7 pointer-only skills, 4 subagents, a zero-dependency SessionStart hook, and Claude/Gemini plugin manifests, carrying no API surface or knowledge bundle of its own."
 tags: [repository, skills, agent]
 ---
 
-# crunes-skills (`crunes-ai-plugins`)
+# crunes-ai-plugins
 
 Seven DOT-guided agent skills (`crunes`, `crunes-author`, `crunes-repl`, `crunes-debug`, `crunes-permissions`, `crunes-packages`, `crunes-docs-author`), four focused subagents (`agents/`), a zero-dependency `SessionStart` orientation hook (`hooks/session-orient.mjs`), and multi-host plugin manifests (`.claude-plugin/` and `gemini-extension.json`). Installable via `npx skills add darkrymit/crunes-ai-plugins`, the Claude plugin marketplace, or Gemini CLI extensions. Each skill is standalone; installing `skills/` alone works in any agent.
 

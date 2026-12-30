@@ -27,7 +27,7 @@ The repositories are separate git repositories mounted as ignored directories �
 
 So a repository's knowledge lives in that repository, travels with it, and is edited in the same commit as the code it describes. The umbrella keeps what is true of no single repository: the model, the vocabulary, the contracts more than one repository implements.
 
-**A repository with nothing of its own to say gets no bundle.** `crunes-skills` is four skill files whose whole contract is that they state no API surface — that is one decision, and it lives here rather than in a bundle that would otherwise hold a heading and a link.
+**A repository with nothing of its own to say gets no bundle.** `crunes-ai-plugins` is four skill files whose whole contract is that they state no API surface — that is one decision, and it lives here rather than in a bundle that would otherwise hold a heading and a link.
 
 ## What it costs
 
